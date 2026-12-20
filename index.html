@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>متابعة يومية وتذكيرات - نسخة الكمبيوتر</title>
+    <title>Eng Mina Daily work</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -532,7 +532,7 @@
       <section class="hero">
         <div class="hero-top">
           <div>
-            <p class="kicker">متابعة يومية وتذكيرات · نسخة الكمبيوتر</p>
+            <p class="kicker" dir="ltr">Eng Mina Daily work</p>
             <h1 class="font-hand" id="hero-date"></h1>
           </div>
           <div class="hero-side">
@@ -747,8 +747,6 @@
       refreshFormatters();
 
       var PHRASES = [
-        ["متابعة يومية وتذكيرات · نسخة الكمبيوتر", "Daily Follow-up & Reminders · Computer version"],
-        ["متابعة يومية وتذكيرات - نسخة الكمبيوتر", "Daily Follow-up & Reminders - Computer version"],
         ["اللي تكتبه بيتحفظ تلقائيًا على الجهاز ده، فتقفل وتفتح تلاقيه زي ما هو.", "Everything you write is saved automatically on this device, so it is right here when you come back."],
         ["المتصفح منع الحفظ على الجهاز ده، فاللي تكتبه ممكن يضيع لو قفلت الصفحة. نزّل نسخة احتياطية من تحت قبل ما تقفل.", "The browser blocked saving on this device, so what you write may be lost if you close the page. Download a backup below before closing."],
         ["افتح الـcalendar واختار اليوم", "Open the calendar and choose a day"],
@@ -1045,9 +1043,7 @@
       function applyLangChrome() {
         document.documentElement.lang = LANG === "en" ? "en" : "ar";
         document.documentElement.dir = LANG === "en" ? "ltr" : "rtl";
-        document.title = LANG === "en"
-          ? "Daily Follow-up & Reminders - Computer version"
-          : "متابعة يومية وتذكيرات - نسخة الكمبيوتر";
+        document.title = "Eng Mina Daily work";
         $("notif-btn").addEventListener("click", function () {
         state.notifOpen = !state.notifOpen;
         renderAlerts();
