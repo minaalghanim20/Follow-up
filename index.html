@@ -1,0 +1,1395 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>متابعة يومية وتذكيرات - نسخة الكمبيوتر</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f7f4fc;
+        --surface: #ffffff;
+        --surface-2: #faf8fe;
+        --text: #35235c;
+        --dim: #75679c;
+        --border: #e7def6;
+        --accent: #7c3aed;
+        --accent-deep: #5b21b6;
+        --accent-soft: #f3efff;
+        --on-accent: #ffffff;
+        --gold: #c98a2b;
+        --warn: #b45309;
+        --warn-bg: #fef3c7;
+        --danger: #b91c1c;
+        --danger-bg: #fee2e2;
+        --ok: #15803d;
+        --ok-bg: #dcfce7;
+        --cat-work: #7c3aed;
+        --cat-meeting: #3b82f6;
+        --cat-call: #f59e0b;
+        --cat-personal: #ec4899;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1a1230;
+          --surface: #261b45;
+          --surface-2: #2f2254;
+          --text: #f5f0fd;
+          --dim: #c0b3de;
+          --border: #46356e;
+          --accent: #9570f7;
+          --accent-deep: #3b1478;
+          --accent-soft: #35255e;
+          --gold: #e0aa4e;
+          --warn: #fbbf24;
+          --warn-bg: #3a2c07;
+          --danger: #f87171;
+          --danger-bg: #3d1212;
+          --ok: #4ade80;
+          --ok-bg: #0f2f1a;
+          --cat-work: #a78bfa;
+          --cat-meeting: #60a5fa;
+          --cat-call: #fbbf24;
+          --cat-personal: #f472b6;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, select, input, textarea { font: inherit; }
+      button { cursor: pointer; }
+      button, select, input:not([type="checkbox"]) { min-height: 2.25rem; }
+      .font-hand { font-family: "Aref Ruqaa", "IBM Plex Sans Arabic", serif; line-height: 1.9; }
+      main { max-width: 72rem; margin: 0 auto; padding: 1rem 1rem 2.5rem; }
+
+      .hero {
+        overflow: hidden; border-radius: 1.5rem; padding: 1rem;
+        background: linear-gradient(to bottom left, var(--accent), var(--accent-deep));
+        color: var(--on-accent);
+        box-shadow: 0 8px 28px rgba(46,16,101,.28);
+      }
+      @media (min-width: 640px) { .hero { padding: 1.5rem; } }
+      .hero .kicker { margin: 0; font-size: .875rem; font-weight: 500; opacity: .9; }
+      .hero h1 { margin: .25rem 0 0; font-size: 1.875rem; font-weight: 700; }
+      @media (min-width: 640px) { .hero h1 { font-size: 2.25rem; } }
+      .stats { margin-top: 1rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; text-align: center; }
+      @media (min-width: 640px) { .stats { gap: .75rem; } }
+      .stat { border-radius: 1rem; background: rgba(255,255,255,.12); padding: .75rem .5rem; }
+      .stat b { display: block; font-size: 1.875rem; line-height: 1; font-weight: 700; }
+      .stat span { display: block; margin-top: .25rem; font-size: .875rem; }
+      .hero-line { margin: 1rem 0 0; display: flex; align-items: center; gap: .5rem; font-size: 1rem; }
+      .hero-line svg { flex-shrink: 0; }
+      .hero-alert { margin: 1rem 0 0; border-radius: 1rem; background: var(--warn-bg); color: var(--warn); padding: .625rem .75rem; font-weight: 600; }
+      .hero-note {
+        margin: .75rem 0 0; display: inline-block; border-radius: 999px;
+        background: rgba(255,255,255,.16); padding: .375rem .875rem;
+        font-size: .875rem; font-weight: 600;
+      }
+
+      #toast {
+        display: none; margin-top: 1rem; border-radius: 1rem;
+        border: 1px solid var(--border); background: var(--surface);
+        padding: .625rem 1rem; font-weight: 600; color: var(--ok);
+      }
+      #toast.show { display: block; }
+
+      .layout { margin-top: 1rem; display: grid; gap: 1rem; align-items: start; }
+      @media (min-width: 1024px) {
+        .layout { grid-template-columns: minmax(0,1fr) 360px; }
+        .day-card { grid-column: 1; grid-row: 1; }
+        .cal-card { grid-column: 2; grid-row: 1; position: sticky; top: 1rem; }
+        .offset { margin-right: 376px; }
+      }
+      .card {
+        border-radius: 1.5rem; border: 1px solid var(--border);
+        background: var(--surface); padding: 1rem;
+        box-shadow: 0 2px 14px rgba(46,16,101,.07);
+      }
+      @media (min-width: 640px) { .card { padding: 1.25rem; } }
+      .card h2 { margin: 0; font-size: 1.5rem; font-weight: 700; }
+      .muted { color: var(--dim); }
+      .small { font-size: .875rem; }
+
+      .cal-toggle {
+        width: 100%; display: flex; align-items: center; justify-content: space-between;
+        gap: .75rem; background: none; border: 0; padding: 0; text-align: start; color: var(--text);
+      }
+      .cal-toggle .side { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+      .cal-icon {
+        width: 2.75rem; height: 2.75rem; flex-shrink: 0; display: flex;
+        align-items: center; justify-content: center; border-radius: 1rem;
+        background: var(--accent); color: var(--on-accent);
+      }
+      .cal-title { display: block; font-size: 1.5rem; font-weight: 700; }
+      .cal-sub { display: block; font-size: .875rem; color: var(--dim); }
+      .cal-open-label { display: flex; flex-shrink: 0; align-items: center; gap: .25rem; font-size: .875rem; font-weight: 700; color: var(--accent); }
+      .chev { transition: transform .2s; }
+      .chev.open { transform: rotate(180deg); }
+      .cal-hint { margin: .5rem 0 0; font-size: .875rem; color: var(--dim); }
+      .month-row { margin-top: 1rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+      .month-row h3 { margin: 0; font-size: 1.5rem; font-weight: 700; }
+      .center { text-align: center; margin-top: .5rem; }
+      .cal-grid { margin-top: 1rem; display: grid; grid-template-columns: repeat(7, 1fr); gap: .25rem; text-align: center; }
+      .dow { padding: .25rem 0; font-size: .75rem; font-weight: 700; color: var(--dim); }
+      @media (min-width: 640px) { .dow { font-size: .875rem; } }
+      .day-cell {
+        position: relative; display: flex; flex-direction: column; align-items: center;
+        min-height: 3.5rem; border: 0; border-radius: 1rem; padding: .375rem .125rem;
+        background: transparent; color: var(--text);
+      }
+      @media (min-width: 640px) { .day-cell { min-height: 4rem; } }
+      .day-cell:hover { background: var(--surface-2); }
+      .day-cell.out { opacity: .35; }
+      .day-cell.today { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--gold); }
+      .day-cell.today .num { color: var(--accent); }
+      .day-cell.selected { background: var(--accent); color: var(--on-accent); box-shadow: 0 4px 14px rgba(109,40,217,.35); }
+      .day-cell.selected .num { color: var(--on-accent); }
+      .day-cell .num { font-size: 1rem; line-height: 1.25; font-weight: 700; }
+      @media (min-width: 640px) { .day-cell .num { font-size: 1.125rem; } }
+      .dots { margin-top: .25rem; height: .5rem; display: flex; align-items: center; gap: .25rem; }
+      .dot { width: .5rem; height: .5rem; border-radius: 999px; }
+      .dot-task { border-radius: 2px; background: var(--gold); }
+      .dot-rem { border-radius: 0; transform: rotate(45deg); background: var(--danger); }
+      .summary-dot { position: absolute; top: .25rem; inset-inline-start: .25rem; width: .375rem; height: .375rem; border-radius: 999px; background: var(--gold); }
+      .legend { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .75rem; color: var(--dim); }
+      .legend span { display: flex; align-items: center; gap: .375rem; }
+
+      .input {
+        width: 100%; border-radius: .75rem; border: 1px solid var(--border);
+        background: var(--surface); padding: .625rem .75rem; font-size: 1rem;
+        color: var(--text); outline: none;
+      }
+      .input:focus { border-color: var(--accent); }
+      .input:disabled { opacity: .55; }
+      .label { display: block; margin-bottom: .25rem; font-size: .875rem; font-weight: 600; }
+      .chip {
+        border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2);
+        padding: .375rem .75rem; font-size: .875rem; font-weight: 500; color: var(--text);
+      }
+      .chip.active { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 600; }
+      .chips { margin-top: .75rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+      .small-btn {
+        border-radius: .5rem; border: 1px solid var(--border); background: var(--surface);
+        padding: .375rem .625rem; font-size: .875rem; font-weight: 500; color: var(--text);
+      }
+      .danger-btn {
+        border-radius: .5rem; border: 1px solid var(--danger); background: var(--danger-bg);
+        padding: .375rem .625rem; font-size: .875rem; font-weight: 600; color: var(--danger);
+      }
+      .done-btn {
+        border: 0; border-radius: .5rem; background: var(--ok); color: #fff;
+        padding: .375rem .75rem; font-size: .875rem; font-weight: 700;
+      }
+      .primary-btn {
+        border: 0; border-radius: 1rem; background: var(--accent); color: var(--on-accent);
+        padding: .75rem 1rem; font-size: 1.125rem; font-weight: 700; width: 100%;
+        box-shadow: 0 4px 16px rgba(109,40,217,.3); margin-top: 1rem;
+      }
+      @media (min-width: 640px) { .primary-btn { width: auto; padding-inline: 2rem; } }
+      .accent-btn {
+        border: 0; border-radius: .5rem; background: var(--accent); color: var(--on-accent);
+        padding: .5rem 1rem; font-weight: 600; margin-top: .75rem;
+      }
+      .grid2 { margin-top: .75rem; display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
+      .error { margin: .75rem 0 0; font-weight: 600; color: var(--danger); }
+      .notice { margin: .75rem 0 0; font-weight: 600; color: var(--ok); }
+
+      .quick {
+        margin-top: 1rem; border-radius: 1rem; border: 1px solid var(--accent);
+        background: var(--accent-soft); padding: .75rem;
+      }
+      @media (min-width: 640px) { .quick { padding: 1rem; } }
+      .quick h3 { margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--accent); }
+      .quick p { margin: .125rem 0 0; font-size: .875rem; color: var(--dim); }
+      .quick .label { margin-top: .75rem; }
+
+      .group-title { margin: 1.25rem 0 .5rem; display: flex; align-items: center; gap: .5rem; font-size: .875rem; font-weight: 700; color: var(--dim); }
+      .group-title .count { border-radius: 999px; background: var(--accent-soft); padding: .125rem .5rem; font-size: .75rem; font-weight: 700; color: var(--accent); }
+      ul.items { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+      .item { display: flex; gap: .75rem; border-radius: 1rem; border: 1px solid var(--border); background: var(--surface); padding: .75rem; }
+      .item.past { border-color: var(--warn); background: var(--warn-bg); }
+      .item.editing { display: block; border-color: var(--accent); background: var(--surface-2); }
+      .item .body { min-width: 0; flex: 1; }
+      .item .title { margin: 0; font-size: 1rem; font-weight: 600; overflow-wrap: break-word; }
+      .item .title.done { color: var(--dim); text-decoration: line-through; }
+      .item .notes { margin: .125rem 0 0; font-size: .875rem; color: var(--dim); overflow-wrap: break-word; }
+      .item .when { margin: .25rem 0 0; font-size: .875rem; font-weight: 500; color: var(--dim); }
+      .item .when.overdue { color: var(--danger); }
+      .item .when.past { color: var(--warn); }
+      .item .actions { margin-top: .5rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+      .cat-dot { margin-top: .375rem; width: .75rem; height: .75rem; flex-shrink: 0; border-radius: 999px; }
+      .bell { margin-top: .125rem; flex-shrink: 0; color: var(--accent); }
+      .bell.past { color: var(--warn); }
+      .badge { margin-inline-start: .5rem; border-radius: 999px; padding: .125rem .5rem; font-size: .75rem; font-weight: 700; color: #fff; white-space: nowrap; }
+      .badge-urgent { background: var(--danger-bg); color: var(--danger); }
+
+      .summary-box { margin-top: .75rem; border-radius: 1rem; border: 1px solid var(--gold); background: var(--surface-2); padding: 1rem; }
+      .summary-box.empty { border-style: dashed; border-color: var(--border); }
+      .summary-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
+      .summary-head h3 { margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--accent); }
+      .summary-head .at { font-size: .75rem; color: var(--dim); }
+      .summary-stats { margin-top: .5rem; display: flex; flex-wrap: wrap; gap: .375rem; font-size: .75rem; font-weight: 600; }
+      .summary-stats span { border-radius: 999px; padding: .25rem .5rem; }
+      .summary-text { margin: .75rem 0 0; font-size: 1.125rem; white-space: pre-line; }
+      .summary-box .small-btn { margin-top: .75rem; }
+      .summary-box p.small { margin: .25rem 0 0; color: var(--dim); }
+
+      .empty-day { margin-top: 1rem; border-radius: 1rem; border: 1px dashed var(--border); padding: 1rem; color: var(--dim); }
+      .day-note { margin-top: 1.25rem; }
+      .day-note textarea { font-size: 1.125rem; resize: vertical; }
+
+      .tabs { margin-top: .75rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: .25rem; border-radius: 1rem; background: var(--surface-2); padding: .25rem; }
+      .tab {
+        display: flex; align-items: center; justify-content: center; gap: .5rem;
+        border: 0; border-radius: .75rem; background: transparent; padding: .625rem .75rem;
+        font-size: 1rem; font-weight: 700; color: var(--dim);
+      }
+      .tab.active { background: var(--accent); color: var(--on-accent); box-shadow: 0 2px 8px rgba(109,40,217,.3); }
+      .add-section { margin-top: 1rem; }
+      .add-section .sub { margin: .25rem 0 0; font-size: .875rem; color: var(--dim); }
+      .search-wrap { margin-top: 1rem; }
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      .done-section { margin-top: 1.5rem; }
+      .done-section .card { margin-top: .75rem; }
+      .backup { margin-top: 1rem; }
+      .backup .row { margin-top: .75rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+      .backup p { margin: .375rem 0 0; }
+      [hidden] { display: none !important; }
+      @media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="hero">
+        <p class="kicker">متابعة يومية وتذكيرات · نسخة الكمبيوتر</p>
+        <h1 class="font-hand" id="hero-date"></h1>
+        <div class="stats" id="hero-stats"></div>
+        <div id="hero-alert"></div>
+        <div id="hero-next"></div>
+        <p class="hero-line" id="hero-summary-line"></p>
+        <p class="hero-note" id="save-note">اللي تكتبه بيتحفظ تلقائيًا على الجهاز ده، فتقفل وتفتح تلاقيه زي ما هو.</p>
+      </section>
+
+      <p id="toast" role="status"></p>
+
+      <div class="layout">
+        <section class="card cal-card" aria-label="الـcalendar">
+          <button type="button" class="cal-toggle" id="cal-toggle" aria-expanded="false" aria-label="افتح الـcalendar واختار اليوم">
+            <span class="side">
+              <span class="cal-icon" id="cal-icon"></span>
+              <span>
+                <span class="cal-title font-hand">الـcalendar</span>
+                <span class="cal-sub" id="cal-sub"></span>
+              </span>
+            </span>
+            <span class="cal-open-label"><span id="cal-open-text">افتح الأيام</span><span id="cal-chev"></span></span>
+          </button>
+          <p class="cal-hint" id="cal-hint">دوس على الـcalendar عشان تنزل الأيام وتختار اليوم اللي عايز تشوف مهامه.</p>
+          <div id="cal-body" hidden>
+            <div class="month-row">
+              <button type="button" class="small-btn" data-action="prev-month" aria-label="الشهر اللي فات" id="prev-month-btn"></button>
+              <h3 class="font-hand" id="month-title"></h3>
+              <button type="button" class="small-btn" data-action="next-month" aria-label="الشهر الجاي" id="next-month-btn"></button>
+            </div>
+            <div class="center">
+              <button type="button" class="chip" data-action="go-today">ارجع للنهاردة</button>
+            </div>
+            <div class="cal-grid" id="cal-grid"></div>
+            <div class="legend">
+              <span><span class="dot" style="background:var(--cat-work)"></span> حدث</span>
+              <span><span class="dot dot-task"></span> مهمة مفتوحة</span>
+              <span><span class="dot dot-rem"></span> تذكير</span>
+              <span><span class="dot" style="width:.375rem;height:.375rem;background:var(--gold)"></span> ملخص اليوم جاهز</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="card day-card" aria-label="تفاصيل اليوم">
+          <h2 class="font-hand" id="day-title"></h2>
+
+          <form class="quick" id="quick-form" aria-label="اكتب مهمة واختار يومها">
+            <h3 class="font-hand">مهام اليوم</h3>
+            <p>اكتب المهمة واختار يومها، وبعد ما تعملها دوس «تمت» تحتها.</p>
+            <label class="label" for="quick-title">المهمة</label>
+            <input class="input" id="quick-title" placeholder="اكتب المهمة هنا…" autocomplete="off" />
+            <div class="chips" id="quick-chips"></div>
+            <div class="grid2">
+              <div>
+                <label class="label" for="quick-date">يوم المهمة</label>
+                <input class="input" id="quick-date" type="date" />
+              </div>
+              <div>
+                <label class="label" for="quick-priority">الأولوية</label>
+                <select class="input" id="quick-priority">
+                  <option value="normal">عادية</option>
+                  <option value="urgent">عاجلة</option>
+                </select>
+              </div>
+            </div>
+            <p class="error" id="quick-error" role="alert" hidden></p>
+            <p class="notice" id="quick-notice" role="status" hidden></p>
+            <button type="submit" class="primary-btn">ضيف المهمة في يومها</button>
+          </form>
+
+          <div id="day-lists"></div>
+          <div id="day-summary"></div>
+          <div id="day-extra"></div>
+
+          <div class="day-note">
+            <label class="label" for="day-note">ملاحظة اليوم</label>
+            <textarea class="input font-hand" id="day-note" rows="2" maxlength="2000" placeholder="اكتب اللي حصل في اليوم ده…"></textarea>
+            <button type="button" class="accent-btn" id="note-save" hidden>ثبّت الملاحظة</button>
+            <p class="notice" id="note-notice" role="status" hidden></p>
+          </div>
+        </section>
+      </div>
+
+      <section class="card add-section offset" aria-label="إضافة جديدة">
+        <h2 class="font-hand">ضيف حاجة جديدة</h2>
+        <p class="sub">اختار النوع واليوم، وهتظهر في يومها في الـcalendar.</p>
+        <div class="tabs" role="group" aria-label="نوع الإضافة" id="add-tabs"></div>
+
+        <form id="add-form">
+          <label class="label" for="add-title" id="add-title-label" style="margin-top:1rem">عنوان المهمة</label>
+          <input class="input" id="add-title" placeholder="مثال: متابعة مع العميل" autocomplete="off" />
+          <div class="chips" id="add-chips"></div>
+          <div class="grid2">
+            <div>
+              <label class="label" for="add-date" id="add-date-label">يوم المهمة</label>
+              <input class="input" id="add-date" type="date" />
+            </div>
+            <div id="add-category-wrap" hidden>
+              <label class="label" for="add-category">النوع</label>
+              <select class="input" id="add-category">
+                <option value="work">شغل</option>
+                <option value="meeting">اجتماع</option>
+                <option value="call">مكالمة</option>
+                <option value="personal">شخصي</option>
+              </select>
+            </div>
+            <div id="add-priority-wrap">
+              <label class="label" for="add-priority">الأولوية</label>
+              <select class="input" id="add-priority">
+                <option value="normal">عادية</option>
+                <option value="urgent">عاجلة</option>
+              </select>
+            </div>
+            <div id="add-remind-wrap" hidden>
+              <label class="label" for="add-remind-time">الساعة</label>
+              <input class="input" id="add-remind-time" type="time" value="08:00" />
+            </div>
+          </div>
+          <div class="grid2" id="add-event-times" hidden>
+            <div>
+              <label class="label" for="add-start">من الساعة (اختياري)</label>
+              <input class="input" id="add-start" type="time" />
+            </div>
+            <div>
+              <label class="label" for="add-end">للساعة (اختياري)</label>
+              <input class="input" id="add-end" type="time" />
+            </div>
+          </div>
+          <div class="chips" id="add-time-chips" hidden></div>
+          <label class="label" for="add-notes" style="margin-top:.75rem">ملاحظات (اختياري)</label>
+          <input class="input" id="add-notes" placeholder="أي تفاصيل عايز تفتكرها" autocomplete="off" />
+          <p class="error" id="add-error" role="alert" hidden></p>
+          <p class="notice" id="add-notice" role="status" hidden></p>
+          <button type="submit" class="primary-btn" id="add-submit">ضيف المهمة</button>
+        </form>
+      </section>
+
+      <div class="search-wrap offset">
+        <label class="sr-only" for="search">دور في الأحداث والمهام والتذكيرات</label>
+        <input class="input" id="search" type="search" placeholder="دور في الأحداث والمهام والتذكيرات…" />
+      </div>
+      <section class="card offset" id="search-results" aria-label="نتائج البحث" style="margin-top:.75rem" hidden></section>
+
+      <section class="done-section offset" id="done-section" aria-label="اللي خلص" hidden></section>
+
+      <section class="card backup offset" aria-label="الحفظ والنسخة الاحتياطية">
+        <h2 class="font-hand">الحفظ على الجهاز ده</h2>
+        <p class="muted small">مهامك وأحداثك وتذكيراتك وملاحظاتك وملخصاتك بتتحفظ تلقائيًا في نفس المتصفح على الكمبيوتر ده، حتى لو قفلت الصفحة أو الجهاز. بس لو مسحت بيانات المتصفح أو غيّرت الجهاز، الحفظ ده مش هيتنقل لوحده، فخد نسخة احتياطية كل فترة.</p>
+        <div class="row">
+          <button type="button" class="small-btn" id="backup-download">نزّل نسخة احتياطية</button>
+          <button type="button" class="small-btn" id="backup-restore">استرجع نسخة احتياطية</button>
+          <input type="file" id="backup-file" accept="application/json,.json" hidden />
+        </div>
+        <p class="notice" id="backup-notice" role="status" hidden></p>
+        <p class="error" id="backup-error" role="alert" hidden></p>
+      </section>
+    </main>
+    <script>
+      "use strict";
+      var CATEGORIES = {
+        work: { label: "شغل", color: "var(--cat-work)" },
+        meeting: { label: "اجتماع", color: "var(--cat-meeting)" },
+        call: { label: "مكالمة", color: "var(--cat-call)" },
+        personal: { label: "شخصي", color: "var(--cat-personal)" }
+      };
+      var ICONS = {
+        bell: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+        check: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m8.5 12.5 2.5 2.5 5-5.5"/></svg>',
+        calendar: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+        chevDown: '<svg class="chev" id="chev-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+        chevRight: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
+        chevLeft: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>'
+      };
+
+      function pad(n) { return String(n).padStart(2, "0"); }
+      function dateKey(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+      function keyToDate(key) { return new Date(key + "T12:00:00"); }
+      function addDaysKey(key, days) { var d = keyToDate(key); d.setDate(d.getDate() + days); return dateKey(d); }
+      function dayDiff(key, today) { return Math.round((keyToDate(key) - keyToDate(today)) / 86400000); }
+      var dayFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+      var dayShortFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { weekday: "short", day: "numeric", month: "short" });
+      var monthFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { month: "long", year: "numeric" });
+      var timeFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { hour: "numeric", minute: "2-digit" });
+      function fmtClock(hhmm) {
+        var p = hhmm.split(":").map(Number);
+        var d = new Date(); d.setHours(p[0] || 0, p[1] || 0, 0, 0);
+        return timeFmt.format(d);
+      }
+      function dayName(key, today) {
+        var diff = dayDiff(key, today);
+        if (diff === 0) return "النهاردة";
+        if (diff === 1) return "بكرة";
+        if (diff === -1) return "امبارح";
+        return dayShortFmt.format(keyToDate(key));
+      }
+      function dueLabel(key, today) {
+        var diff = dayDiff(key, today);
+        var date = dayShortFmt.format(keyToDate(key));
+        if (diff === 0) return "النهاردة · " + date;
+        if (diff === 1) return "بكرة · " + date;
+        if (diff === -1) return "امبارح · " + date;
+        if (diff < 0) return "متأخرة " + Math.abs(diff) + " يوم · " + date;
+        return "بعد " + diff + " يوم · " + date;
+      }
+      function relativeTime(iso, now) {
+        var diffMs = new Date(iso).getTime() - now.getTime();
+        var absMin = Math.round(Math.abs(diffMs) / 60000);
+        var past = diffMs < 0, amount;
+        if (absMin < 1) return "دلوقتي";
+        if (absMin < 60) amount = absMin === 1 ? "دقيقة" : absMin + " دقيقة";
+        else if (absMin < 1440) { var h = Math.round(absMin / 60); amount = h === 1 ? "ساعة" : h === 2 ? "ساعتين" : h + " ساعات"; }
+        else { var d = Math.round(absMin / 1440); amount = d === 1 ? "يوم" : d === 2 ? "يومين" : d + " أيام"; }
+        return past ? "من " + amount : "بعد " + amount;
+      }
+      function esc(s) {
+        return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function $(id) { return document.getElementById(id); }
+
+      var now = new Date();
+      var state = {
+        tasks: [], reminders: [], events: [],
+        summaries: {}, notes: {},
+        selectedDay: dateKey(now),
+        viewYear: now.getFullYear(), viewMonth: now.getMonth(),
+        calOpen: false, kind: "task",
+        addDate: dateKey(now), noDate: false,
+        editingKey: "", editError: "", confirmDelete: "",
+        search: "", showDone: false, autoSummaryFor: ""
+      };
+      var nextId = 1;
+
+      /* ---------- saving on this device (same browser) ---------- */
+      var STORAGE_KEY = "mina-daily-calendar-v1";
+      var saveFailed = false;
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            tasks: state.tasks, reminders: state.reminders, events: state.events,
+            summaries: state.summaries, notes: state.notes,
+            nextId: nextId, autoSummaryFor: state.autoSummaryFor
+          }));
+          if (saveFailed) {
+            saveFailed = false;
+            var ok = $("save-note");
+            if (ok) ok.textContent = "اللي تكتبه بيتحفظ تلقائيًا على الجهاز ده، فتقفل وتفتح تلاقيه زي ما هو.";
+          }
+        } catch (e) {
+          saveFailed = true;
+          var el = $("save-note");
+          if (el) el.textContent = "المتصفح منع الحفظ على الجهاز ده، فاللي تكتبه ممكن يضيع لو قفلت الصفحة. نزّل نسخة احتياطية من تحت قبل ما تقفل.";
+        }
+      }
+      function cleanStr(v) { return typeof v === "string" ? v : ""; }
+      function cleanDate(v) { return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null; }
+      function cleanTime(v) { return typeof v === "string" && /^\d{2}:\d{2}$/.test(v) ? v : null; }
+      function cleanNum(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+      function applySaved(data) {
+        if (!data || typeof data !== "object") return false;
+        state.tasks = (Array.isArray(data.tasks) ? data.tasks : []).filter(function (t) {
+          return t && typeof t === "object" && cleanStr(t.title);
+        }).map(function (t) {
+          return {
+            id: cleanNum(t.id), title: cleanStr(t.title), notes: cleanStr(t.notes),
+            dueDate: cleanDate(t.dueDate), priority: t.priority === "urgent" ? "urgent" : "normal",
+            done: t.done === true, completedDay: cleanDate(t.completedDay)
+          };
+        });
+        state.reminders = (Array.isArray(data.reminders) ? data.reminders : []).filter(function (r) {
+          return r && typeof r === "object" && cleanStr(r.title) && !isNaN(new Date(r.remindAt).getTime());
+        }).map(function (r) {
+          return {
+            id: cleanNum(r.id), title: cleanStr(r.title), notes: cleanStr(r.notes),
+            remindAt: new Date(r.remindAt).toISOString(), done: r.done === true
+          };
+        });
+        state.events = (Array.isArray(data.events) ? data.events : []).filter(function (e) {
+          return e && typeof e === "object" && cleanStr(e.title) && cleanDate(e.date);
+        }).map(function (e) {
+          return {
+            id: cleanNum(e.id), title: cleanStr(e.title), notes: cleanStr(e.notes),
+            date: cleanDate(e.date), startTime: cleanTime(e.startTime), endTime: cleanTime(e.endTime),
+            category: CATEGORIES[e.category] ? e.category : "work", done: e.done === true
+          };
+        });
+        state.summaries = {};
+        if (data.summaries && typeof data.summaries === "object") {
+          Object.keys(data.summaries).forEach(function (key) {
+            var sum = data.summaries[key];
+            if (!cleanDate(key) || !sum || typeof sum !== "object") return;
+            var st = sum.stats && typeof sum.stats === "object" ? sum.stats : {};
+            state.summaries[key] = {
+              summary: cleanStr(sum.summary),
+              generatedAt: isNaN(new Date(sum.generatedAt).getTime()) ? new Date().toISOString() : new Date(sum.generatedAt).toISOString(),
+              stats: {
+                events: cleanNum(st.events), eventsDone: cleanNum(st.eventsDone),
+                tasksDone: cleanNum(st.tasksDone), overdue: cleanNum(st.overdue),
+                remindersDone: cleanNum(st.remindersDone), remindersTotal: cleanNum(st.remindersTotal)
+              }
+            };
+          });
+        }
+        state.notes = {};
+        if (data.notes && typeof data.notes === "object") {
+          Object.keys(data.notes).forEach(function (key) {
+            if (cleanDate(key) && typeof data.notes[key] === "string") state.notes[key] = data.notes[key];
+          });
+        }
+        state.autoSummaryFor = typeof data.autoSummaryFor === "string" ? data.autoSummaryFor : "";
+        var maxId = 0;
+        state.tasks.concat(state.reminders, state.events).forEach(function (x) {
+          if (x && Number(x.id) > maxId) maxId = Number(x.id);
+        });
+        nextId = Math.max(Number(data.nextId) || 1, maxId + 1);
+        return true;
+      }
+      (function loadSaved() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) applySaved(JSON.parse(raw));
+        } catch (e) { /* start fresh if the saved copy is unreadable */ }
+      })();
+      function todayKey() { return dateKey(now); }
+      function openTasks() { return state.tasks.filter(function (t) { return !t.done; }); }
+      function sortTasks(list) {
+        return list.slice().sort(function (a, b) {
+          if (a.done !== b.done) return a.done ? 1 : -1;
+          if (a.priority !== b.priority) return a.priority === "urgent" ? -1 : 1;
+          return a.id - b.id;
+        });
+      }
+      function reminderDay(r) { return dateKey(new Date(r.remindAt)); }
+
+      var toastTimer = null;
+      function toast(msg) {
+        var el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove("show"); }, 4000);
+      }
+      function setMsg(id, msg) {
+        var el = $(id);
+        el.textContent = msg || "";
+        el.hidden = !msg;
+      }
+
+      /* ---------- hero ---------- */
+      function renderHero() {
+        var today = todayKey();
+        $("hero-date").textContent = dayFmt.format(now);
+        var overdue = openTasks().filter(function (t) { return t.dueDate && t.dueDate < today; });
+        var todayTasks = openTasks().filter(function (t) { return t.dueDate === today; });
+        var todayEvents = state.events.filter(function (e) { return e.date === today; });
+        var remToday = state.reminders.filter(function (r) { return !r.done && reminderDay(r) === today; });
+        var stats = [
+          [todayEvents.length, "أحداث النهاردة"],
+          [todayTasks.length, "مهام النهاردة"],
+          [overdue.length, "مهام متأخرة"],
+          [remToday.length, "تذكيرات النهاردة"]
+        ];
+        $("hero-stats").innerHTML = stats.map(function (s) {
+          return '<div class="stat"><b class="font-hand">' + s[0] + '</b><span>' + s[1] + "</span></div>";
+        }).join("");
+
+        var past = state.reminders.filter(function (r) { return !r.done && new Date(r.remindAt) <= now; });
+        var next = state.reminders
+          .filter(function (r) { return !r.done && new Date(r.remindAt) > now; })
+          .sort(function (a, b) { return a.remindAt < b.remindAt ? -1 : 1; })[0];
+        $("hero-alert").innerHTML = past.length
+          ? '<p class="hero-alert">عندك ' + past.length + " تذكير فات وقته ولسه ما خلّصتوش.</p>"
+          : "";
+        $("hero-next").innerHTML = (!past.length && next)
+          ? '<p class="hero-line">' + ICONS.bell + "<span>أقرب تذكير: <strong>" + esc(next.title) + "</strong> · " +
+            relativeTime(next.remindAt, now) + " (" + dayShortFmt.format(new Date(next.remindAt)) + " · " +
+            timeFmt.format(new Date(next.remindAt)) + ")</span></p>"
+          : "";
+        $("hero-summary-line").innerHTML = ICONS.calendar + "<span>" +
+          (state.summaries[today]
+            ? "ملخص النهاردة جاهز، هتلاقيه تحت في تفاصيل اليوم."
+            : "ملخص اليوم بيتجهز الساعة 3 العصر وبيتحفظ هنا، وتقدر تعمله بنفسك في أي وقت.") +
+          "</span>";
+      }
+
+      /* ---------- calendar ---------- */
+      function cellInfo(key) {
+        return {
+          events: state.events.filter(function (e) { return e.date === key; }),
+          openTasks: openTasks().filter(function (t) { return t.dueDate === key; }).length,
+          reminders: state.reminders.filter(function (r) { return !r.done && reminderDay(r) === key; }).length,
+          hasSummary: Boolean(state.summaries[key])
+        };
+      }
+      function renderCalendar() {
+        var today = todayKey();
+        $("cal-sub").textContent = "اليوم المختار: " + dayName(state.selectedDay, today) + " · " +
+          dayShortFmt.format(keyToDate(state.selectedDay));
+        $("cal-toggle").setAttribute("aria-expanded", String(state.calOpen));
+        $("cal-toggle").setAttribute("aria-label", state.calOpen ? "اقفل الـcalendar" : "افتح الـcalendar واختار اليوم");
+        $("cal-open-text").textContent = state.calOpen ? "اقفلها" : "افتح الأيام";
+        var chev = $("chev-svg");
+        if (chev) chev.classList.toggle("open", state.calOpen);
+        $("cal-hint").hidden = state.calOpen;
+        $("cal-body").hidden = !state.calOpen;
+        if (!state.calOpen) return;
+
+        var first = new Date(state.viewYear, state.viewMonth, 1);
+        $("month-title").textContent = monthFmt.format(first);
+        var start = new Date(state.viewYear, state.viewMonth, 1 - first.getDay());
+        var html = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"]
+          .map(function (d) { return '<div class="dow">' + d + "</div>"; }).join("");
+        for (var i = 0; i < 42; i++) {
+          var d = new Date(start); d.setDate(start.getDate() + i);
+          var key = dateKey(d);
+          var info = cellInfo(key);
+          var inMonth = d.getMonth() === state.viewMonth;
+          var isToday = key === today;
+          var isSel = key === state.selectedDay;
+          var label = [dayFmt.format(d),
+            info.events.length ? info.events.length + " حدث" : "",
+            info.openTasks ? info.openTasks + " مهمة مفتوحة" : "",
+            info.reminders ? info.reminders + " تذكير" : "",
+            info.hasSummary ? "فيه ملخص" : ""].filter(Boolean).join("، ");
+          var dots = info.events.slice(0, 3).map(function (e) {
+            return '<span class="dot" style="background:' + (isSel ? "#fff" : CATEGORIES[e.category].color) + '"></span>';
+          }).join("");
+          if (info.openTasks) dots += '<span class="dot dot-task"' + (isSel ? ' style="background:#fff"' : "") + "></span>";
+          if (info.reminders) dots += '<span class="dot dot-rem"' + (isSel ? ' style="background:#fff"' : "") + "></span>";
+          html += '<button type="button" class="day-cell' + (inMonth ? "" : " out") +
+            (isToday ? " today" : "") + (isSel ? " selected" : "") +
+            '" data-action="select-day" data-key="' + key + '" aria-label="' + esc(label) +
+            '" aria-pressed="' + isSel + '">' +
+            (info.hasSummary ? '<span class="summary-dot"' + (isSel ? ' style="background:#fff"' : "") + "></span>" : "") +
+            '<span class="num">' + d.getDate() + '</span><span class="dots">' + dots + "</span></button>";
+        }
+        $("cal-grid").innerHTML = html;
+      }
+
+      /* ---------- item rendering ---------- */
+      function deleteButtons(key) {
+        if (state.confirmDelete === key) {
+          return '<button type="button" class="danger-btn" data-action="delete-confirm" data-key="' + key + '">متأكد؟ احذف</button>' +
+            '<button type="button" class="small-btn" data-action="delete-cancel">إلغاء</button>';
+        }
+        return '<button type="button" class="small-btn" data-action="delete" data-key="' + key + '">حذف</button>';
+      }
+      function editShell(key, titleLabel, title, fieldsHtml, notes) {
+        return '<li class="item editing">' +
+          '<label class="label" for="edit-title-' + key + '">' + titleLabel + "</label>" +
+          '<input class="input" id="edit-title-' + key + '" value="' + esc(title) + '" />' +
+          fieldsHtml +
+          '<label class="label" for="edit-notes-' + key + '" style="margin-top:.75rem">ملاحظات</label>' +
+          '<input class="input" id="edit-notes-' + key + '" value="' + esc(notes) + '" placeholder="ملاحظات (اختياري)" />' +
+          (state.editError ? '<p class="error" role="alert">' + esc(state.editError) + "</p>" : "") +
+          '<div class="actions" style="margin-top:.75rem;display:flex;gap:.5rem">' +
+          '<button type="button" class="accent-btn" style="margin-top:0" data-action="edit-save" data-key="' + key + '">حفظ</button>' +
+          '<button type="button" class="small-btn" data-action="edit-cancel">إلغاء</button></div></li>';
+      }
+      function catOptions(selected) {
+        return Object.keys(CATEGORIES).map(function (k) {
+          return '<option value="' + k + '"' + (k === selected ? " selected" : "") + ">" + CATEGORIES[k].label + "</option>";
+        }).join("");
+      }
+      function priorityOptions(selected) {
+        return '<option value="normal"' + (selected === "normal" ? " selected" : "") + '>عادية</option>' +
+          '<option value="urgent"' + (selected === "urgent" ? " selected" : "") + ">عاجلة</option>";
+      }
+
+      function renderEvent(ev) {
+        var key = "event-" + ev.id, today = todayKey();
+        if (state.editingKey === key) {
+          return editShell(key, "عنوان الحدث", ev.title,
+            '<div class="grid2">' +
+            '<div><label class="label" for="edit-date-' + key + '">اليوم</label><input class="input" id="edit-date-' + key + '" type="date" value="' + ev.date + '" /></div>' +
+            '<div><label class="label" for="edit-cat-' + key + '">النوع</label><select class="input" id="edit-cat-' + key + '">' + catOptions(ev.category) + "</select></div>" +
+            '<div><label class="label" for="edit-start-' + key + '">من الساعة</label><input class="input" id="edit-start-' + key + '" type="time" value="' + (ev.startTime || "") + '" /></div>' +
+            '<div><label class="label" for="edit-end-' + key + '">للساعة</label><input class="input" id="edit-end-' + key + '" type="time" value="' + (ev.endTime || "") + '" /></div></div>',
+            ev.notes);
+        }
+        var cat = CATEGORIES[ev.category];
+        return '<li class="item"><span class="cat-dot" style="background:' + cat.color + '"></span><div class="body">' +
+          '<p class="title' + (ev.done ? " done" : "") + '">' + esc(ev.title) +
+          '<span class="badge" style="background:' + cat.color + '">' + cat.label + "</span></p>" +
+          (ev.notes ? '<p class="notes">' + esc(ev.notes) + "</p>" : "") +
+          '<p class="when">' + dayName(ev.date, today) + " · " + dayShortFmt.format(keyToDate(ev.date)) +
+          (ev.startTime ? " · " + fmtClock(ev.startTime) + (ev.endTime ? " – " + fmtClock(ev.endTime) : "") : " · طول اليوم") + "</p>" +
+          '<div class="actions">' +
+          '<button type="button" class="small-btn" data-action="toggle-done" data-key="' + key + '" aria-label="' + (ev.done ? "رجّع الحدث: " : "خلّصت الحدث: ") + esc(ev.title) + '">' + (ev.done ? "رجّعه" : "خلّصته") + "</button>" +
+          '<button type="button" class="small-btn" data-action="edit" data-key="' + key + '" aria-label="عدّل الحدث: ' + esc(ev.title) + '">تعديل</button>' +
+          deleteButtons(key) + "</div></div></li>";
+      }
+
+      function renderTask(task) {
+        var key = "task-" + task.id, today = todayKey();
+        if (state.editingKey === key) {
+          return editShell(key, "عنوان المهمة", task.title,
+            '<div class="grid2">' +
+            '<div><label class="label" for="edit-date-' + key + '">اليوم</label><input class="input" id="edit-date-' + key + '" type="date" value="' + (task.dueDate || "") + '" /></div>' +
+            '<div><label class="label" for="edit-priority-' + key + '">الأولوية</label><select class="input" id="edit-priority-' + key + '">' + priorityOptions(task.priority) + "</select></div></div>",
+            task.notes);
+        }
+        var overdue = !task.done && task.dueDate && task.dueDate < today;
+        return '<li class="item"><div class="body">' +
+          '<p class="title' + (task.done ? " done" : "") + '">' + esc(task.title) +
+          (task.priority === "urgent" && !task.done ? '<span class="badge badge-urgent">عاجلة</span>' : "") + "</p>" +
+          (task.notes ? '<p class="notes">' + esc(task.notes) + "</p>" : "") +
+          '<p class="when' + (overdue ? " overdue" : "") + '">' + (task.dueDate ? dueLabel(task.dueDate, today) : "من غير تاريخ") + "</p>" +
+          '<div class="actions">' +
+          (task.done
+            ? '<button type="button" class="small-btn" data-action="toggle-done" data-key="' + key + '" aria-label="رجّع المهمة: ' + esc(task.title) + '">رجّعها</button>'
+            : '<button type="button" class="done-btn" data-action="toggle-done" data-key="' + key + '" aria-label="تمت: ' + esc(task.title) + '">تمت ✓</button>') +
+          (!task.done ? '<button type="button" class="small-btn" data-action="postpone-task" data-key="' + key + '" aria-label="أجّل لبكرة: ' + esc(task.title) + '">أجّل لبكرة</button>' : "") +
+          '<button type="button" class="small-btn" data-action="edit" data-key="' + key + '" aria-label="عدّل: ' + esc(task.title) + '">تعديل</button>' +
+          deleteButtons(key) + "</div></div></li>";
+      }
+
+      function renderReminder(rem) {
+        var key = "reminder-" + rem.id, today = todayKey();
+        var when = new Date(rem.remindAt);
+        if (state.editingKey === key) {
+          return editShell(key, "عنوان التذكير", rem.title,
+            '<div class="grid2">' +
+            '<div><label class="label" for="edit-date-' + key + '">اليوم</label><input class="input" id="edit-date-' + key + '" type="date" value="' + dateKey(when) + '" /></div>' +
+            '<div><label class="label" for="edit-time-' + key + '">الساعة</label><input class="input" id="edit-time-' + key + '" type="time" value="' + pad(when.getHours()) + ":" + pad(when.getMinutes()) + '" /></div></div>',
+            rem.notes);
+        }
+        var past = !rem.done && when <= now;
+        return '<li class="item' + (past ? " past" : "") + '"><span class="bell' + (past ? " past" : "") + '">' + ICONS.bell + '</span><div class="body">' +
+          '<p class="title' + (rem.done ? " done" : "") + '">' + esc(rem.title) + "</p>" +
+          (rem.notes ? '<p class="notes">' + esc(rem.notes) + "</p>" : "") +
+          '<p class="when' + (past ? " past" : "") + '">' + dayName(dateKey(when), today) + " · " +
+          dayShortFmt.format(when) + " · " + timeFmt.format(when) + " · " + relativeTime(rem.remindAt, now) +
+          (past ? " · فات وقته" : "") + "</p>" +
+          '<div class="actions">' +
+          '<button type="button" class="small-btn" data-action="toggle-done" data-key="' + key + '" aria-label="' + (rem.done ? "رجّع التذكير: " : "خلّصت التذكير: ") + esc(rem.title) + '">' + (rem.done ? "رجّعه" : "خلّصته") + "</button>" +
+          (!rem.done ? '<button type="button" class="small-btn" data-action="postpone-reminder" data-key="' + key + '" aria-label="أجّل ساعة: ' + esc(rem.title) + '">أجّل ساعة</button>' : "") +
+          '<button type="button" class="small-btn" data-action="edit" data-key="' + key + '" aria-label="عدّل التذكير: ' + esc(rem.title) + '">تعديل</button>' +
+          deleteButtons(key) + "</div></div></li>";
+      }
+
+      function groupHtml(title, itemsHtml, count) {
+        if (!count) return "";
+        return '<h3 class="group-title">' + title + '<span class="count">' + count + '</span></h3><ul class="items">' + itemsHtml + "</ul>";
+      }
+
+      /* ---------- summary ---------- */
+      function listTitles(titles, cap) {
+        cap = cap || 8;
+        var shown = titles.slice(0, cap);
+        var extra = titles.length - shown.length;
+        return shown.join("، ") + (extra > 0 ? "، وغيرهم " + extra : "");
+      }
+      function generateSummary(date) {
+        var tomorrow = addDaysKey(date, 1);
+        var dayEvents = state.events.filter(function (e) { return e.date === date; });
+        var dayTasks = state.tasks.filter(function (t) { return t.dueDate === date; });
+        var doneToday = state.tasks.filter(function (t) { return t.done && t.completedDay === date; });
+        var openDay = dayTasks.filter(function (t) { return !t.done; });
+        var overdue = openTasks().filter(function (t) { return t.dueDate && t.dueDate < date; });
+        var dayRems = state.reminders.filter(function (r) { return reminderDay(r) === date; });
+        var tomEvents = state.events.filter(function (e) { return e.date === tomorrow; });
+        var tomTasks = openTasks().filter(function (t) { return t.dueDate === tomorrow; });
+        var tomRems = state.reminders.filter(function (r) { return !r.done && reminderDay(r) === tomorrow; });
+        var stats = {
+          events: dayEvents.length,
+          eventsDone: dayEvents.filter(function (e) { return e.done; }).length,
+          tasksDone: doneToday.length,
+          overdue: overdue.length,
+          remindersDone: dayRems.filter(function (r) { return r.done; }).length,
+          remindersTotal: dayRems.length
+        };
+        var lines = [];
+        var nameFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long" });
+        lines.push("ملخص " + nameFmt.format(keyToDate(date)));
+        if (dayEvents.length) {
+          lines.push("أحداث اليوم (" + stats.eventsDone + " من " + stats.events + " خلصت): " +
+            listTitles(dayEvents.map(function (e) {
+              return e.title + (e.startTime ? " (" + fmtClock(e.startTime) + ")" : "") + (e.done ? " ✓" : "");
+            })));
+        } else lines.push("أحداث اليوم: مفيش أحداث مسجلة.");
+        if (doneToday.length) lines.push("مهام خلصت النهاردة (" + doneToday.length + "): " + listTitles(doneToday.map(function (t) { return t.title; })));
+        if (openDay.length) lines.push("لسه مفتوح من مهام النهاردة (" + openDay.length + "): " +
+          listTitles(openDay.map(function (t) { return t.title + (t.priority === "urgent" ? " (عاجلة)" : ""); })));
+        if (!dayTasks.length && !doneToday.length) lines.push("مهام النهاردة: مفيش مهام مسجلة لليوم ده.");
+        if (overdue.length) lines.push("متأخر من قبل (" + overdue.length + "): " + listTitles(overdue.map(function (t) { return t.title; })));
+        if (dayRems.length) lines.push("تذكيرات اليوم (" + stats.remindersDone + " من " + stats.remindersTotal + " خلصت): " +
+          listTitles(dayRems.map(function (r) {
+            return r.title + " (" + timeFmt.format(new Date(r.remindAt)) + ")" + (r.done ? " ✓" : "");
+          })));
+        var note = state.notes[date] || "";
+        if (note) lines.push("ملاحظتك عن اليوم: " + note);
+        var tomParts = [];
+        if (tomEvents.length) tomParts.push(tomEvents.length + " حدث: " + listTitles(tomEvents.map(function (e) { return e.title; }), 4));
+        if (tomTasks.length) tomParts.push(tomTasks.length + " مهمة: " + listTitles(tomTasks.map(function (t) { return t.title; }), 4));
+        if (tomRems.length) tomParts.push(tomRems.length + " تذكير: " + listTitles(tomRems.map(function (r) { return r.title; }), 4));
+        lines.push(tomParts.length ? "بكرة عندك: " + tomParts.join(" · ") : "بكرة: مفيش حاجة مسجلة لحد دلوقتي.");
+        state.summaries[date] = { summary: lines.join("\n"), stats: stats, generatedAt: new Date().toISOString() };
+      }
+
+      function renderSummary() {
+        var today = todayKey();
+        var sel = state.selectedDay;
+        var sum = state.summaries[sel];
+        if (sum) {
+          var s = sum.stats;
+          $("day-summary").innerHTML =
+            '<div class="summary-box"><div class="summary-head">' +
+            '<h3 class="font-hand">ملخص اليوم</h3>' +
+            '<span class="at">اتعمل الساعة ' + timeFmt.format(new Date(sum.generatedAt)) + "</span></div>" +
+            '<div class="summary-stats">' +
+            '<span style="background:var(--accent-soft);color:var(--accent)">أحداث ' + s.eventsDone + "/" + s.events + "</span>" +
+            '<span style="background:var(--ok-bg);color:var(--ok)">مهام خلصت ' + s.tasksDone + "</span>" +
+            (s.overdue > 0 ? '<span style="background:var(--danger-bg);color:var(--danger)">متأخر ' + s.overdue + "</span>" : "") +
+            '<span style="background:var(--warn-bg);color:var(--warn)">تذكيرات ' + s.remindersDone + "/" + s.remindersTotal + "</span></div>" +
+            '<p class="summary-text font-hand">' + esc(sum.summary) + "</p>" +
+            '<button type="button" class="small-btn" data-action="summary-generate">حدّث الملخص دلوقتي</button></div>';
+        } else {
+          var msg = sel === today
+            ? "الملخص بيتجهز الساعة 3 العصر وبيتحفظ هنا. لو عايزه دلوقتي، اعمله بنفسك:"
+            : sel > today
+              ? "اليوم ده لسه جاي، والملخص بيتعمل في يومه الساعة 3 العصر."
+              : "مفيش ملخص لليوم ده. تقدر تعمله دلوقتي من اللي مكتوب فيه:";
+          $("day-summary").innerHTML =
+            '<div class="summary-box empty"><div class="summary-head"><h3 class="font-hand">ملخص اليوم</h3></div>' +
+            '<p class="small">' + msg + "</p>" +
+            (sel <= today ? '<button type="button" class="accent-btn" data-action="summary-generate">اعمل الملخص دلوقتي</button>' : "") +
+            "</div>";
+        }
+      }
+
+      /* ---------- day detail ---------- */
+      function renderDay() {
+        var today = todayKey(), sel = state.selectedDay;
+        $("day-title").textContent = dayName(sel, today) + " · " + dayFmt.format(keyToDate(sel));
+        var dayTasks = sortTasks(state.tasks.filter(function (t) { return t.dueDate === sel; }));
+        var dayEvents = state.events.filter(function (e) { return e.date === sel; })
+          .sort(function (a, b) { return (a.startTime || "") < (b.startTime || "") ? -1 : (a.startTime || "") > (b.startTime || "") ? 1 : a.id - b.id; });
+        var dayRems = state.reminders.filter(function (r) { return reminderDay(r) === sel; });
+        $("day-lists").innerHTML =
+          groupHtml("مهام اليوم", dayTasks.map(renderTask).join(""), dayTasks.length) +
+          groupHtml("أحداث اليوم", dayEvents.map(renderEvent).join(""), dayEvents.length) +
+          groupHtml("تذكيرات اليوم", dayRems.map(renderReminder).join(""), dayRems.length);
+
+        renderSummary();
+
+        var extra = "";
+        if (sel === today) {
+          var overdue = sortTasks(openTasks().filter(function (t) { return t.dueDate && t.dueDate < today; }));
+          var noDate = sortTasks(openTasks().filter(function (t) { return !t.dueDate; }));
+          extra += groupHtml("متأخرة من قبل", overdue.map(renderTask).join(""), overdue.length);
+          extra += groupHtml("مهام من غير تاريخ", noDate.map(renderTask).join(""), noDate.length);
+        }
+        if (!dayEvents.length && !dayTasks.length && !dayRems.length) {
+          extra += '<p class="empty-day">اليوم ده فاضي لحد دلوقتي. اكتب مهمة من فوق واختار يومها، أو ضيف حدث أو تذكير من تحت، وهيظهر في اليوم ده.</p>';
+        }
+        $("day-extra").innerHTML = extra;
+
+        var noteEl = $("day-note");
+        if (document.activeElement !== noteEl) {
+          noteEl.value = state.notes[sel] || "";
+          $("note-save").hidden = true;
+        }
+        renderQuickChips();
+      }
+
+      function chipHtml(label, value, active, action) {
+        return '<button type="button" class="chip' + (active ? " active" : "") + '" data-action="' + action +
+          '" data-value="' + esc(value) + '" aria-pressed="' + active + '">' + esc(label) + "</button>";
+      }
+      function renderQuickChips() {
+        var today = todayKey();
+        var chips = [
+          { label: "النهاردة", value: today },
+          { label: "بكرة", value: addDaysKey(today, 1) },
+          { label: "اليوم المختار (" + dayShortFmt.format(keyToDate(state.selectedDay)) + ")", value: state.selectedDay }
+        ];
+        $("quick-chips").innerHTML = chips.map(function (c) {
+          return chipHtml(c.label, c.value, state.addDate === c.value, "quick-chip");
+        }).join("");
+        if (document.activeElement !== $("quick-date")) $("quick-date").value = state.addDate;
+      }
+
+      /* ---------- add form ---------- */
+      function renderAddForm() {
+        var tabs = [
+          { value: "event", label: "حدث", icon: ICONS.calendar },
+          { value: "task", label: "مهمة", icon: ICONS.check },
+          { value: "reminder", label: "تذكير", icon: ICONS.bell }
+        ];
+        $("add-tabs").innerHTML = tabs.map(function (t) {
+          return '<button type="button" class="tab' + (state.kind === t.value ? " active" : "") +
+            '" data-action="tab" data-value="' + t.value + '" aria-pressed="' + (state.kind === t.value) + '">' +
+            t.icon + " " + t.label + "</button>";
+        }).join("");
+
+        var kindLabel = state.kind === "event" ? "الحدث" : state.kind === "task" ? "المهمة" : "التذكير";
+        $("add-title-label").textContent = "عنوان " + kindLabel;
+        $("add-title").placeholder = state.kind === "event" ? "مثال: زيارة موقع العميل"
+          : state.kind === "task" ? "مثال: متابعة مع العميل" : "مثال: أكلم كومار";
+        $("add-date-label").textContent = state.kind === "reminder" ? "التذكير يروح ليوم"
+          : state.kind === "event" ? "يوم الحدث" : "يوم المهمة";
+        $("add-category-wrap").hidden = state.kind !== "event";
+        $("add-priority-wrap").hidden = state.kind !== "task";
+        $("add-remind-wrap").hidden = state.kind !== "reminder";
+        $("add-event-times").hidden = state.kind !== "event";
+        $("add-time-chips").hidden = state.kind !== "reminder";
+        $("add-submit").textContent = state.kind === "event" ? "ضيف الحدث"
+          : state.kind === "task" ? "ضيف المهمة" : "ضيف التذكير";
+
+        var today = todayKey();
+        var chips = [
+          { label: "النهاردة", value: today },
+          { label: "بكرة", value: addDaysKey(today, 1) },
+          { label: "بعد بكرة", value: addDaysKey(today, 2) },
+          { label: "اليوم المختار (" + dayShortFmt.format(keyToDate(state.selectedDay)) + ")", value: state.selectedDay }
+        ];
+        var html = chips.map(function (c) {
+          return chipHtml(c.label, c.value, !state.noDate && state.addDate === c.value, "add-chip");
+        }).join("");
+        if (state.kind === "task") {
+          html += '<button type="button" class="chip' + (state.noDate ? " active" : "") +
+            '" data-action="add-nodate" aria-pressed="' + state.noDate + '">من غير تاريخ</button>';
+        }
+        $("add-chips").innerHTML = html;
+        var dateInput = $("add-date");
+        dateInput.disabled = state.noDate;
+        if (document.activeElement !== dateInput) dateInput.value = state.noDate ? "" : state.addDate;
+
+        var timeChips = [
+          { label: "8 الصبح", value: "08:00" },
+          { label: "12 الضهر", value: "12:00" },
+          { label: "3 العصر", value: "15:00" },
+          { label: "8 بالليل", value: "20:00" }
+        ];
+        $("add-time-chips").innerHTML = timeChips.map(function (c) {
+          return chipHtml(c.label, c.value, $("add-remind-time").value === c.value, "time-chip");
+        }).join("");
+      }
+
+      /* ---------- search & done ---------- */
+      function renderSearch() {
+        var q = state.search.trim().toLowerCase();
+        var box = $("search-results");
+        if (!q) { box.hidden = true; box.innerHTML = ""; return; }
+        function matches(item) {
+          return item.title.toLowerCase().indexOf(q) !== -1 || (item.notes || "").toLowerCase().indexOf(q) !== -1;
+        }
+        var evs = state.events.filter(matches);
+        var tks = state.tasks.filter(matches);
+        var rems = state.reminders.filter(matches);
+        box.hidden = false;
+        box.innerHTML = '<h2 class="font-hand">نتائج البحث</h2>' +
+          (!evs.length && !tks.length && !rems.length ? '<p class="muted" style="margin:.5rem 0 0">مفيش حاجة مطابقة لبحثك.</p>' : "") +
+          groupHtml("أحداث", evs.map(renderEvent).join(""), evs.length) +
+          groupHtml("مهام", tks.map(renderTask).join(""), tks.length) +
+          groupHtml("تذكيرات", rems.map(renderReminder).join(""), rems.length);
+      }
+      function renderDone() {
+        var doneTasks = state.tasks.filter(function (t) { return t.done; });
+        var doneRems = state.reminders.filter(function (r) { return r.done; });
+        var doneEvents = state.events.filter(function (e) { return e.done; });
+        var total = doneTasks.length + doneRems.length + doneEvents.length;
+        var box = $("done-section");
+        if (!total) { box.hidden = true; box.innerHTML = ""; return; }
+        box.hidden = false;
+        box.innerHTML = '<button type="button" class="small-btn" data-action="done-toggle" aria-expanded="' + state.showDone + '">' +
+          (state.showDone ? "اخفي اللي خلص" : "شوف اللي خلص") + " (" + total + ")</button>" +
+          (state.showDone
+            ? '<div class="card">' +
+              groupHtml("أحداث خلصت", doneEvents.map(renderEvent).join(""), doneEvents.length) +
+              groupHtml("مهام خلصت", doneTasks.map(renderTask).join(""), doneTasks.length) +
+              groupHtml("تذكيرات خلصت", doneRems.map(renderReminder).join(""), doneRems.length) +
+              "</div>"
+            : "");
+      }
+
+      function renderAll() {
+        renderHero();
+        renderCalendar();
+        renderDay();
+        renderAddForm();
+        renderSearch();
+        renderDone();
+        saveState();
+      }
+
+      function selectDay(key) {
+        state.calOpen = false;
+        state.selectedDay = key;
+        state.addDate = key;
+        state.noDate = false;
+        var d = keyToDate(key);
+        state.viewYear = d.getFullYear();
+        state.viewMonth = d.getMonth();
+        $("day-note").value = state.notes[key] || "";
+        $("note-save").hidden = true;
+        setMsg("note-notice", "");
+        renderAll();
+      }
+
+      function findItem(key) {
+        var parts = key.split("-");
+        var type = parts[0], id = Number(parts[1]);
+        var list = type === "task" ? state.tasks : type === "reminder" ? state.reminders : state.events;
+        var item = list.filter(function (x) { return x.id === id; })[0];
+        return { type: type, id: id, list: list, item: item };
+      }
+
+      /* ---------- actions ---------- */
+      document.addEventListener("click", function (event) {
+        var btn = event.target.closest("[data-action]");
+        if (!btn) return;
+        var action = btn.getAttribute("data-action");
+        var key = btn.getAttribute("data-key");
+        var value = btn.getAttribute("data-value");
+        var today = todayKey();
+
+        if (action === "prev-month" || action === "next-month") {
+          var d = new Date(state.viewYear, state.viewMonth + (action === "prev-month" ? -1 : 1), 1);
+          state.viewYear = d.getFullYear(); state.viewMonth = d.getMonth();
+          renderCalendar();
+        } else if (action === "go-today") {
+          selectDay(today);
+        } else if (action === "select-day") {
+          selectDay(key);
+        } else if (action === "quick-chip") {
+          state.addDate = value;
+          $("quick-date").value = value;
+          renderQuickChips(); renderAddForm();
+        } else if (action === "add-chip") {
+          state.addDate = value; state.noDate = false;
+          renderAddForm(); renderQuickChips();
+        } else if (action === "add-nodate") {
+          state.noDate = true;
+          renderAddForm();
+        } else if (action === "time-chip") {
+          $("add-remind-time").value = value;
+          renderAddForm();
+        } else if (action === "tab") {
+          state.kind = value;
+          if (state.kind !== "task") state.noDate = false;
+          setMsg("add-error", "");
+          renderAddForm();
+        } else if (action === "summary-generate") {
+          generateSummary(state.selectedDay);
+          toast("ملخص اليوم جاهز تحت");
+          renderAll();
+        } else if (action === "done-toggle") {
+          state.showDone = !state.showDone;
+          renderDone();
+        } else if (action === "toggle-done") {
+          var f = findItem(key);
+          if (!f.item) return;
+          f.item.done = !f.item.done;
+          if (f.type === "task") f.item.completedDay = f.item.done ? today : null;
+          toast(f.item.done ? "تمام، اتعلّم عليها إنها خلصت ✓" : "رجعناها مفتوحة تاني");
+          renderAll();
+        } else if (action === "postpone-task") {
+          var ft = findItem(key);
+          if (!ft.item) return;
+          ft.item.dueDate = addDaysKey(today, 1);
+          toast("اتأجلت لبكرة");
+          renderAll();
+        } else if (action === "postpone-reminder") {
+          var fr = findItem(key);
+          if (!fr.item) return;
+          var base = Math.max(now.getTime(), new Date(fr.item.remindAt).getTime());
+          fr.item.remindAt = new Date(base + 3600000).toISOString();
+          toast("اتأجل التذكير ساعة");
+          renderAll();
+        } else if (action === "edit") {
+          state.editingKey = key;
+          state.editError = "";
+          state.confirmDelete = "";
+          renderAll();
+          var input = $("edit-title-" + key);
+          if (input) input.focus();
+        } else if (action === "edit-cancel") {
+          state.editingKey = "";
+          state.editError = "";
+          renderAll();
+        } else if (action === "edit-save") {
+          saveEdit(key);
+        } else if (action === "delete") {
+          state.confirmDelete = key;
+          renderAll();
+        } else if (action === "delete-cancel") {
+          state.confirmDelete = "";
+          renderAll();
+        } else if (action === "delete-confirm") {
+          var fd = findItem(key);
+          var idx = fd.list.findIndex(function (x) { return x.id === fd.id; });
+          if (idx !== -1) fd.list.splice(idx, 1);
+          state.confirmDelete = "";
+          if (state.editingKey === key) state.editingKey = "";
+          toast(fd.type === "task" ? "اتحذفت المهمة" : fd.type === "reminder" ? "اتحذف التذكير" : "اتحذف الحدث");
+          renderAll();
+        }
+      });
+
+      function saveEdit(key) {
+        var f = findItem(key);
+        if (!f.item) return;
+        var title = $("edit-title-" + key).value.trim();
+        var notes = $("edit-notes-" + key).value.trim();
+        var kindLabel = f.type === "event" ? "الحدث" : f.type === "task" ? "المهمة" : "التذكير";
+        if (!title) { state.editError = "اكتب عنوان " + kindLabel + " الأول"; renderAll(); return; }
+        if (f.type === "event") {
+          var date = $("edit-date-" + key).value;
+          var start = $("edit-start-" + key).value;
+          var end = $("edit-end-" + key).value;
+          if (!date) { state.editError = "اختار يوم الحدث"; renderAll(); return; }
+          if (start && end && end < start) { state.editError = "وقت النهاية قبل وقت البداية، راجعهم"; renderAll(); return; }
+          f.item.date = date;
+          f.item.startTime = start || null;
+          f.item.endTime = end || null;
+          f.item.category = $("edit-cat-" + key).value;
+        } else if (f.type === "task") {
+          f.item.dueDate = $("edit-date-" + key).value || null;
+          f.item.priority = $("edit-priority-" + key).value;
+        } else {
+          var rDate = $("edit-date-" + key).value;
+          var rTime = $("edit-time-" + key).value;
+          if (!rDate || !rTime) { state.editError = "اختار يوم ووقت التذكير"; renderAll(); return; }
+          f.item.remindAt = new Date(rDate + "T" + rTime + ":00").toISOString();
+        }
+        f.item.title = title;
+        f.item.notes = notes;
+        state.editingKey = "";
+        state.editError = "";
+        toast("اتحفظ التعديل");
+        renderAll();
+      }
+
+      $("cal-toggle").addEventListener("click", function () {
+        state.calOpen = !state.calOpen;
+        renderCalendar();
+      });
+
+      $("quick-date").addEventListener("change", function () {
+        state.addDate = this.value;
+        renderQuickChips(); renderAddForm();
+      });
+      $("add-date").addEventListener("change", function () {
+        state.addDate = this.value;
+        state.noDate = false;
+        renderAddForm(); renderQuickChips();
+      });
+      $("add-remind-time").addEventListener("change", renderAddForm);
+      $("search").addEventListener("input", function () {
+        state.search = this.value;
+        renderSearch();
+      });
+
+      $("quick-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        setMsg("quick-notice", "");
+        var title = $("quick-title").value.trim();
+        if (!title) { setMsg("quick-error", "اكتب المهمة الأول"); return; }
+        if (!state.addDate) { setMsg("quick-error", "اختار يوم المهمة"); return; }
+        setMsg("quick-error", "");
+        var due = state.addDate;
+        state.tasks.push({
+          id: nextId++, title: title, notes: "", dueDate: due,
+          priority: $("quick-priority").value, done: false, completedDay: null
+        });
+        $("quick-title").value = "";
+        $("quick-priority").value = "normal";
+        setMsg("quick-notice", "اتضافت المهمة في " + dayName(due, todayKey()) + " · " + dayShortFmt.format(keyToDate(due)));
+        selectDay(due);
+        setMsg("quick-notice", "اتضافت المهمة في " + dayName(due, todayKey()) + " · " + dayShortFmt.format(keyToDate(due)));
+      });
+
+      $("add-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        setMsg("add-notice", "");
+        var title = $("add-title").value.trim();
+        var notes = $("add-notes").value.trim();
+        var kindLabel = state.kind === "event" ? "الحدث" : state.kind === "task" ? "المهمة" : "التذكير";
+        if (!title) { setMsg("add-error", "اكتب عنوان " + kindLabel + " الأول"); return; }
+        if (state.kind !== "task" && !state.addDate) { setMsg("add-error", "اختار يوم " + kindLabel); return; }
+        if (state.kind === "task" && !state.noDate && !state.addDate) {
+          setMsg("add-error", "اختار يوم المهمة أو علّم على «من غير تاريخ»"); return;
+        }
+        var msg = "";
+        if (state.kind === "event") {
+          var start = $("add-start").value, end = $("add-end").value;
+          if (start && end && end < start) { setMsg("add-error", "وقت النهاية قبل وقت البداية، راجعهم"); return; }
+          state.events.push({
+            id: nextId++, title: title, notes: notes, date: state.addDate,
+            startTime: start || null, endTime: end || null,
+            category: $("add-category").value, done: false
+          });
+          msg = "اتضاف الحدث في يومه";
+        } else if (state.kind === "task") {
+          state.tasks.push({
+            id: nextId++, title: title, notes: notes,
+            dueDate: state.noDate ? null : state.addDate,
+            priority: $("add-priority").value, done: false, completedDay: null
+          });
+          msg = "اتضافت المهمة";
+        } else {
+          var time = $("add-remind-time").value;
+          if (!time) { setMsg("add-error", "اختار وقت التذكير"); return; }
+          state.reminders.push({
+            id: nextId++, title: title, notes: notes,
+            remindAt: new Date(state.addDate + "T" + time + ":00").toISOString(), done: false
+          });
+          msg = "اتضاف التذكير في يومه";
+        }
+        setMsg("add-error", "");
+        $("add-title").value = "";
+        $("add-notes").value = "";
+        $("add-priority").value = "normal";
+        $("add-start").value = "";
+        $("add-end").value = "";
+        var goDay = state.noDate ? todayKey() : state.addDate;
+        selectDay(goDay);
+        setMsg("add-notice", msg);
+        toast(msg);
+      });
+
+      $("day-note").addEventListener("input", function () {
+        var value = this.value;
+        if (value.trim()) state.notes[state.selectedDay] = value;
+        else delete state.notes[state.selectedDay];
+        $("note-save").hidden = true;
+        saveState();
+        setMsg("note-notice", saveFailed ? "" : "اتحفظت ملاحظة اليوم على الجهاز ده ✓");
+      });
+      $("note-save").addEventListener("click", function () {
+        state.notes[state.selectedDay] = $("day-note").value.trim();
+        $("note-save").hidden = true;
+        saveState();
+        setMsg("note-notice", "اتثبتت ملاحظة اليوم");
+        renderCalendar();
+      });
+
+      /* ---------- 3pm Kuwait auto summary while the page is open ---------- */
+      function kuwaitHour() {
+        return Number(new Intl.DateTimeFormat("en-GB", {
+          timeZone: "Asia/Kuwait", hour: "numeric", hourCycle: "h23"
+        }).format(new Date()));
+      }
+      function maybeAutoSummary() {
+        var today = todayKey();
+        var hasData = state.tasks.length || state.events.length || state.reminders.length;
+        if (kuwaitHour() >= 15 && hasData && state.autoSummaryFor !== today) {
+          state.autoSummaryFor = today;
+          generateSummary(today);
+          renderAll();
+        }
+      }
+      setInterval(function () {
+        now = new Date();
+        maybeAutoSummary();
+        if (!state.editingKey && document.activeElement !== $("day-note")) renderAll();
+        else renderHero();
+      }, 60000);
+
+      /* ---------- backup download / restore ---------- */
+      $("backup-download").addEventListener("click", function () {
+        setMsg("backup-error", "");
+        var payload = JSON.stringify({
+          app: "mina-daily-calendar", version: 1, savedAt: new Date().toISOString(),
+          tasks: state.tasks, reminders: state.reminders, events: state.events,
+          summaries: state.summaries, notes: state.notes,
+          nextId: nextId, autoSummaryFor: state.autoSummaryFor
+        }, null, 2);
+        var blob = new Blob([payload], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "متابعة-يومية-نسخة-احتياطية-" + todayKey() + ".json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+        setMsg("backup-notice", "نزّلت النسخة الاحتياطية، احفظ الملف في مكان أمين.");
+      });
+      $("backup-restore").addEventListener("click", function () { $("backup-file").click(); });
+      $("backup-file").addEventListener("change", function () {
+        var file = this.files && this.files[0];
+        this.value = "";
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          setMsg("backup-notice", "");
+          try {
+            var data = JSON.parse(String(reader.result || ""));
+            if (!data || (!Array.isArray(data.tasks) && !Array.isArray(data.events) && !Array.isArray(data.reminders))) {
+              throw new Error("bad backup");
+            }
+            applySaved(data);
+            state.editingKey = "";
+            state.confirmDelete = "";
+            selectDay(todayKey());
+            setMsg("backup-notice", "استرجعت النسخة الاحتياطية واتحفظت على الجهاز ده ✓");
+            toast("استرجعت النسخة الاحتياطية ✓");
+          } catch (e) {
+            setMsg("backup-error", "الملف ده مش نسخة احتياطية سليمة من الصفحة دي، ما اتغيّرش حاجة.");
+          }
+        };
+        reader.onerror = function () {
+          setMsg("backup-error", "ما قدرناش نقرا الملف، جرّب تاني.");
+        };
+        reader.readAsText(file);
+      });
+
+      /* ---------- init ---------- */
+      $("cal-icon").innerHTML = ICONS.calendar;
+      $("cal-chev").innerHTML = ICONS.chevDown;
+      $("prev-month-btn").innerHTML = ICONS.chevRight;
+      $("next-month-btn").innerHTML = ICONS.chevLeft;
+      $("quick-date").value = state.addDate;
+      $("add-date").value = state.addDate;
+      renderAll();
+      maybeAutoSummary();
+    </script>
+  </body>
+</html>
