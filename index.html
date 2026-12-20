@@ -12,17 +12,19 @@
     <style>
       :root {
         color-scheme: light dark;
-        --bg: #f7f4fc;
+        --bg: #f3f0fa;
+        --dot: rgba(109, 40, 217, .07);
         --surface: #ffffff;
-        --surface-2: #faf8fe;
-        --text: #35235c;
-        --dim: #75679c;
-        --border: #e7def6;
-        --accent: #7c3aed;
-        --accent-deep: #5b21b6;
-        --accent-soft: #f3efff;
+        --surface-2: #f8f5fe;
+        --text: #2a1b4d;
+        --dim: #6e6196;
+        --border: #e2d8f4;
+        --accent: #6d28d9;
+        --accent-deep: #4c1d95;
+        --accent-soft: #efe8fd;
         --on-accent: #ffffff;
-        --gold: #c98a2b;
+        --gold: #b7791f;
+        --gold-soft: #fdf6e3;
         --warn: #b45309;
         --warn-bg: #fef3c7;
         --danger: #b91c1c;
@@ -30,22 +32,27 @@
         --ok: #15803d;
         --ok-bg: #dcfce7;
         --cat-work: #7c3aed;
-        --cat-meeting: #3b82f6;
-        --cat-call: #f59e0b;
-        --cat-personal: #ec4899;
+        --cat-meeting: #2563eb;
+        --cat-call: #d97706;
+        --cat-personal: #db2777;
+        --shadow: 0 1px 2px rgba(42,27,77,.05), 0 8px 24px rgba(42,27,77,.06);
+        --shadow-lg: 0 2px 4px rgba(42,27,77,.08), 0 20px 44px rgba(76,29,149,.22);
+        --ring: 0 0 0 4px rgba(109,40,217,.16);
       }
       @media (prefers-color-scheme: dark) {
         :root {
-          --bg: #1a1230;
-          --surface: #261b45;
-          --surface-2: #2f2254;
+          --bg: #150e28;
+          --dot: rgba(167, 139, 250, .09);
+          --surface: #211740;
+          --surface-2: #2a1e52;
           --text: #f5f0fd;
-          --dim: #c0b3de;
-          --border: #46356e;
-          --accent: #9570f7;
-          --accent-deep: #3b1478;
-          --accent-soft: #35255e;
+          --dim: #bdb0dd;
+          --border: #3f2f6e;
+          --accent: #9d74f8;
+          --accent-deep: #2e1065;
+          --accent-soft: #33235f;
           --gold: #e0aa4e;
+          --gold-soft: #2e2410;
           --warn: #fbbf24;
           --warn-bg: #3a2c07;
           --danger: #f87171;
@@ -56,229 +63,504 @@
           --cat-meeting: #60a5fa;
           --cat-call: #fbbf24;
           --cat-personal: #f472b6;
+          --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.28);
+          --shadow-lg: 0 2px 4px rgba(0,0,0,.35), 0 20px 44px rgba(0,0,0,.45);
+          --ring: 0 0 0 4px rgba(157,116,248,.25);
         }
       }
       * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
       body {
         margin: 0;
-        background: var(--bg);
+        background-color: var(--bg);
+        background-image: radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 0);
+        background-size: 22px 22px;
         color: var(--text);
         font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, system-ui, sans-serif;
+        line-height: 1.6;
         padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        -webkit-font-smoothing: antialiased;
       }
+      ::selection { background: var(--accent); color: var(--on-accent); }
       button, select, input, textarea { font: inherit; }
-      button { cursor: pointer; }
-      button, select, input:not([type="checkbox"]) { min-height: 2.25rem; }
-      .font-hand { font-family: "Aref Ruqaa", "IBM Plex Sans Arabic", serif; line-height: 1.9; }
-      main { max-width: 72rem; margin: 0 auto; padding: 1rem 1rem 2.5rem; }
-
-      .hero {
-        overflow: hidden; border-radius: 1.5rem; padding: 1rem;
-        background: linear-gradient(to bottom left, var(--accent), var(--accent-deep));
-        color: var(--on-accent);
-        box-shadow: 0 8px 28px rgba(46,16,101,.28);
+      button { cursor: pointer; transition: background-color .18s, border-color .18s, color .18s, box-shadow .18s, transform .18s; }
+      button:active { transform: scale(.98); }
+      button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+        outline: 2px solid var(--accent); outline-offset: 2px;
       }
-      @media (min-width: 640px) { .hero { padding: 1.5rem; } }
-      .hero .kicker { margin: 0; font-size: .875rem; font-weight: 500; opacity: .9; }
-      .hero h1 { margin: .25rem 0 0; font-size: 1.875rem; font-weight: 700; }
-      @media (min-width: 640px) { .hero h1 { font-size: 2.25rem; } }
-      .stats { margin-top: 1rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: .5rem; text-align: center; }
-      @media (min-width: 640px) { .stats { gap: .75rem; } }
-      .stat { border-radius: 1rem; background: rgba(255,255,255,.12); padding: .75rem .5rem; }
-      .stat b { display: block; font-size: 1.875rem; line-height: 1; font-weight: 700; }
-      .stat span { display: block; margin-top: .25rem; font-size: .875rem; }
-      .hero-line { margin: 1rem 0 0; display: flex; align-items: center; gap: .5rem; font-size: 1rem; }
+      button, select, input:not([type="checkbox"]) { min-height: 2.5rem; }
+      .font-hand { font-family: "Aref Ruqaa", "IBM Plex Sans Arabic", serif; line-height: 1.9; }
+      main { max-width: 76rem; margin: 0 auto; padding: clamp(.75rem, 2.5vw, 1.5rem) clamp(.75rem, 2.5vw, 1.5rem) 3rem; }
+
+      /* ---------- hero / dashboard header ---------- */
+      .hero {
+        position: relative; overflow: hidden; isolation: isolate;
+        border-radius: 1.75rem; padding: clamp(1.25rem, 3.5vw, 2rem);
+        background: linear-gradient(135deg, var(--accent-deep) 0%, var(--accent) 72%);
+        color: var(--on-accent);
+        box-shadow: var(--shadow-lg);
+      }
+      .hero::before, .hero::after {
+        content: ""; position: absolute; border-radius: 50%;
+        border: 1.5px solid rgba(255,255,255,.14); z-index: -1; pointer-events: none;
+      }
+      .hero::before { width: 340px; height: 340px; inset-inline-end: -120px; top: -170px; }
+      .hero::after { width: 200px; height: 200px; inset-inline-end: -40px; top: -100px; border-color: rgba(255,255,255,.09); }
+      .hero-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .75rem 1.5rem; }
+      .hero .kicker {
+        margin: 0; display: inline-flex; align-items: center; gap: .45rem;
+        border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.12);
+        border-radius: 999px; padding: .2rem .8rem; font-size: .85rem; font-weight: 600;
+      }
+      .hero .kicker::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: #f5c451; }
+      .hero h1 { margin: .35rem 0 0; font-size: clamp(1.9rem, 5vw, 2.8rem); font-weight: 700; line-height: 1.55; }
+      .hero-clock {
+        display: inline-flex; align-items: center; gap: .5rem; margin-top: .35rem;
+        border: 1px solid rgba(255,255,255,.28); background: rgba(255,255,255,.12);
+        border-radius: 999px; padding: .35rem .9rem; font-weight: 700; font-variant-numeric: tabular-nums;
+      }
+      .hero-clock svg { opacity: .9; }
+      .stats { margin-top: 1.25rem; display: grid; grid-template-columns: repeat(2, 1fr); gap: .6rem; }
+      @media (min-width: 720px) { .stats { grid-template-columns: repeat(4, 1fr); gap: .8rem; } }
+      .stat {
+        display: flex; align-items: center; gap: .8rem; text-align: start;
+        border: 1px solid rgba(255,255,255,.2); border-radius: 1.1rem;
+        background: rgba(255,255,255,.1); padding: .8rem .95rem;
+        backdrop-filter: blur(4px);
+      }
+      .stat-icon {
+        width: 2.6rem; height: 2.6rem; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+        border-radius: .85rem; background: rgba(255,255,255,.16); color: #fff;
+      }
+      .stat.warn { background: rgba(251,191,36,.22); border-color: rgba(251,191,36,.55); }
+      .stat.warn .stat-icon { background: rgba(251,191,36,.35); }
+      .stat b { display: block; font-size: 1.7rem; line-height: 1.1; font-weight: 700; font-variant-numeric: tabular-nums; }
+      .stat span.lbl { display: block; font-size: .85rem; opacity: .92; line-height: 1.35; }
+      .hero-progress { margin-top: 1.1rem; }
+      .hero-progress .row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: .9rem; font-weight: 600; }
+      .hero-progress .pct { font-variant-numeric: tabular-nums; font-weight: 800; }
+      .progress-track { margin-top: .45rem; height: .55rem; border-radius: 999px; background: rgba(255,255,255,.22); overflow: hidden; }
+      .progress-fill {
+        height: 100%; border-radius: 999px; min-width: 0;
+        background: linear-gradient(to left, #f5c451, #fde68a);
+        transition: width .5s ease;
+      }
+      .week-strip { margin-top: 1.1rem; display: grid; grid-template-columns: repeat(7, 1fr); gap: .4rem; }
+      @media (min-width: 720px) { .week-strip { gap: .6rem; } }
+      .week-day {
+        position: relative; display: flex; flex-direction: column; align-items: center; gap: .05rem;
+        border: 1px solid rgba(255,255,255,.22); border-radius: 1rem;
+        background: rgba(255,255,255,.08); color: #fff; padding: .55rem .15rem .5rem; min-height: 0;
+      }
+      .week-day:hover { background: rgba(255,255,255,.18); }
+      .week-day .wd { font-size: .72rem; font-weight: 600; opacity: .85; }
+      @media (min-width: 720px) { .week-day .wd { font-size: .82rem; } }
+      .week-day .wn { font-size: 1.15rem; font-weight: 800; line-height: 1.25; font-variant-numeric: tabular-nums; }
+      .week-day .wc {
+        min-height: 1.05rem; font-size: .68rem; font-weight: 700; line-height: 1.05rem;
+        border-radius: 999px; padding: 0 .4rem; background: rgba(255,255,255,.18);
+      }
+      .week-day .wc:empty { background: transparent; }
+      .week-day.today { box-shadow: inset 0 0 0 2px #f5c451; }
+      .week-day.selected { background: #fff; color: var(--accent-deep); border-color: #fff; box-shadow: 0 8px 20px rgba(0,0,0,.22); }
+      .week-day.selected .wc { background: var(--accent-soft); color: var(--accent-deep); }
+      .hero-line { margin: 1rem 0 0; display: flex; align-items: center; gap: .55rem; font-size: 1rem; }
       .hero-line svg { flex-shrink: 0; }
-      .hero-alert { margin: 1rem 0 0; border-radius: 1rem; background: var(--warn-bg); color: var(--warn); padding: .625rem .75rem; font-weight: 600; }
+      .hero-alert {
+        margin: 1rem 0 0; display: flex; align-items: center; gap: .55rem;
+        border-radius: 1rem; background: var(--warn-bg); color: var(--warn);
+        padding: .65rem .9rem; font-weight: 700;
+      }
       .hero-note {
-        margin: .75rem 0 0; display: inline-block; border-radius: 999px;
-        background: rgba(255,255,255,.16); padding: .375rem .875rem;
-        font-size: .875rem; font-weight: 600;
+        margin: .9rem 0 0; display: inline-flex; align-items: center; gap: .45rem;
+        border-radius: 999px; background: rgba(255,255,255,.14);
+        padding: .35rem .9rem; font-size: .85rem; font-weight: 600;
       }
 
       #toast {
-        display: none; margin-top: 1rem; border-radius: 1rem;
-        border: 1px solid var(--border); background: var(--surface);
-        padding: .625rem 1rem; font-weight: 600; color: var(--ok);
+        position: fixed; inset-inline: 0; bottom: calc(1.1rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        margin: 0 auto; width: fit-content; max-width: calc(100vw - 2rem); z-index: 60;
+        border-radius: 999px; border: 1px solid var(--border);
+        background: var(--surface); color: var(--ok); font-weight: 700;
+        padding: .65rem 1.25rem; box-shadow: var(--shadow-lg); text-align: center;
+        opacity: 0; transform: translateY(14px); pointer-events: none;
+        transition: opacity .25s ease, transform .25s ease;
       }
-      #toast.show { display: block; }
+      #toast.show { opacity: 1; transform: translateY(0); }
 
-      .layout { margin-top: 1rem; display: grid; gap: 1rem; align-items: start; }
+      /* ---------- layout & cards ---------- */
+      .layout { margin-top: 1.1rem; display: grid; gap: 1.1rem; align-items: start; }
       @media (min-width: 1024px) {
-        .layout { grid-template-columns: minmax(0,1fr) 360px; }
+        .layout { grid-template-columns: minmax(0,1fr) 370px; }
         .day-card { grid-column: 1; grid-row: 1; }
-        .cal-card { grid-column: 2; grid-row: 1; position: sticky; top: 1rem; }
-        .offset { margin-right: 376px; }
+        .cal-card { grid-column: 2; grid-row: 1; position: sticky; top: 1.1rem; }
+        .offset { margin-right: 386px; }
       }
       .card {
         border-radius: 1.5rem; border: 1px solid var(--border);
-        background: var(--surface); padding: 1rem;
-        box-shadow: 0 2px 14px rgba(46,16,101,.07);
+        background: var(--surface); padding: clamp(1rem, 2.5vw, 1.5rem);
+        box-shadow: var(--shadow);
       }
-      @media (min-width: 640px) { .card { padding: 1.25rem; } }
-      .card h2 { margin: 0; font-size: 1.5rem; font-weight: 700; }
+      .card h2 { margin: 0; font-size: 1.55rem; font-weight: 700; line-height: 1.6; }
       .muted { color: var(--dim); }
       .small { font-size: .875rem; }
+      .day-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; }
+      .day-sub { margin: 0; font-size: .9rem; font-weight: 600; color: var(--dim); font-variant-numeric: tabular-nums; }
+      .section-head { display: flex; align-items: center; gap: .7rem; }
+      .section-icon {
+        width: 2.6rem; height: 2.6rem; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+        border-radius: .9rem; background: var(--accent-soft); color: var(--accent);
+      }
 
+      /* ---------- calendar ---------- */
       .cal-toggle {
         width: 100%; display: flex; align-items: center; justify-content: space-between;
         gap: .75rem; background: none; border: 0; padding: 0; text-align: start; color: var(--text);
       }
-      .cal-toggle .side { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+      .cal-toggle .side { display: flex; align-items: center; gap: .8rem; min-width: 0; }
       .cal-icon {
-        width: 2.75rem; height: 2.75rem; flex-shrink: 0; display: flex;
+        width: 2.9rem; height: 2.9rem; flex-shrink: 0; display: flex;
         align-items: center; justify-content: center; border-radius: 1rem;
-        background: var(--accent); color: var(--on-accent);
+        background: linear-gradient(135deg, var(--accent), var(--accent-deep)); color: var(--on-accent);
+        box-shadow: 0 6px 16px rgba(109,40,217,.32);
       }
-      .cal-title { display: block; font-size: 1.5rem; font-weight: 700; }
-      .cal-sub { display: block; font-size: .875rem; color: var(--dim); }
-      .cal-open-label { display: flex; flex-shrink: 0; align-items: center; gap: .25rem; font-size: .875rem; font-weight: 700; color: var(--accent); }
-      .chev { transition: transform .2s; }
+      .cal-title { display: block; font-size: 1.5rem; font-weight: 700; line-height: 1.5; }
+      .cal-sub { display: block; font-size: .875rem; color: var(--dim); font-weight: 600; }
+      .cal-open-label {
+        display: flex; flex-shrink: 0; align-items: center; gap: .25rem;
+        font-size: .875rem; font-weight: 700; color: var(--accent);
+        background: var(--accent-soft); border-radius: 999px; padding: .35rem .8rem;
+      }
+      .chev { transition: transform .25s ease; }
       .chev.open { transform: rotate(180deg); }
-      .cal-hint { margin: .5rem 0 0; font-size: .875rem; color: var(--dim); }
-      .month-row { margin-top: 1rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
-      .month-row h3 { margin: 0; font-size: 1.5rem; font-weight: 700; }
-      .center { text-align: center; margin-top: .5rem; }
-      .cal-grid { margin-top: 1rem; display: grid; grid-template-columns: repeat(7, 1fr); gap: .25rem; text-align: center; }
-      .dow { padding: .25rem 0; font-size: .75rem; font-weight: 700; color: var(--dim); }
-      @media (min-width: 640px) { .dow { font-size: .875rem; } }
+      .cal-hint { margin: .6rem 0 0; font-size: .875rem; color: var(--dim); }
+      .month-row { margin-top: 1.1rem; display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+      .month-row h3 { margin: 0; font-size: 1.45rem; font-weight: 700; line-height: 1.5; }
+      .center { text-align: center; margin-top: .6rem; }
+      .cal-grid { margin-top: 1rem; display: grid; grid-template-columns: repeat(7, 1fr); gap: .3rem; text-align: center; }
+      .dow { padding: .3rem 0; font-size: .72rem; font-weight: 700; color: var(--dim); }
+      @media (min-width: 640px) { .dow { font-size: .85rem; } }
       .day-cell {
         position: relative; display: flex; flex-direction: column; align-items: center;
-        min-height: 3.5rem; border: 0; border-radius: 1rem; padding: .375rem .125rem;
+        min-height: 3.5rem; border: 1px solid transparent; border-radius: .95rem; padding: .4rem .125rem;
         background: transparent; color: var(--text);
       }
       @media (min-width: 640px) { .day-cell { min-height: 4rem; } }
-      .day-cell:hover { background: var(--surface-2); }
+      .day-cell:hover { background: var(--surface-2); border-color: var(--border); }
       .day-cell.out { opacity: .35; }
       .day-cell.today { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--gold); }
       .day-cell.today .num { color: var(--accent); }
-      .day-cell.selected { background: var(--accent); color: var(--on-accent); box-shadow: 0 4px 14px rgba(109,40,217,.35); }
+      .day-cell.selected {
+        background: linear-gradient(135deg, var(--accent), var(--accent-deep));
+        color: var(--on-accent); border-color: transparent;
+        box-shadow: 0 8px 18px rgba(109,40,217,.35);
+      }
       .day-cell.selected .num { color: var(--on-accent); }
-      .day-cell .num { font-size: 1rem; line-height: 1.25; font-weight: 700; }
-      @media (min-width: 640px) { .day-cell .num { font-size: 1.125rem; } }
-      .dots { margin-top: .25rem; height: .5rem; display: flex; align-items: center; gap: .25rem; }
+      .day-cell .num { font-size: 1rem; line-height: 1.3; font-weight: 700; font-variant-numeric: tabular-nums; }
+      @media (min-width: 640px) { .day-cell .num { font-size: 1.1rem; } }
+      .dots { margin-top: .3rem; height: .5rem; display: flex; align-items: center; gap: .25rem; }
       .dot { width: .5rem; height: .5rem; border-radius: 999px; }
       .dot-task { border-radius: 2px; background: var(--gold); }
       .dot-rem { border-radius: 0; transform: rotate(45deg); background: var(--danger); }
-      .summary-dot { position: absolute; top: .25rem; inset-inline-start: .25rem; width: .375rem; height: .375rem; border-radius: 999px; background: var(--gold); }
-      .legend { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .75rem; color: var(--dim); }
-      .legend span { display: flex; align-items: center; gap: .375rem; }
+      .summary-dot { position: absolute; top: .3rem; inset-inline-start: .3rem; width: .4rem; height: .4rem; border-radius: 999px; background: var(--gold); }
+      .legend {
+        margin-top: 1rem; padding-top: .85rem; border-top: 1px solid var(--border);
+        display: flex; flex-wrap: wrap; gap: .35rem 1rem; font-size: .78rem; font-weight: 600; color: var(--dim);
+      }
+      .legend span { display: flex; align-items: center; gap: .4rem; }
 
+      /* ---------- forms & controls ---------- */
       .input {
-        width: 100%; border-radius: .75rem; border: 1px solid var(--border);
-        background: var(--surface); padding: .625rem .75rem; font-size: 1rem;
+        width: 100%; border-radius: .85rem; border: 1.5px solid var(--border);
+        background: var(--surface); padding: .65rem .85rem; font-size: 1rem;
         color: var(--text); outline: none;
+        transition: border-color .18s, box-shadow .18s;
       }
-      .input:focus { border-color: var(--accent); }
+      .input::placeholder { color: var(--dim); opacity: .8; }
+      .input:focus { border-color: var(--accent); box-shadow: var(--ring); }
       .input:disabled { opacity: .55; }
-      .label { display: block; margin-bottom: .25rem; font-size: .875rem; font-weight: 600; }
+      .label { display: block; margin-bottom: .35rem; font-size: .88rem; font-weight: 700; }
       .chip {
-        border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2);
-        padding: .375rem .75rem; font-size: .875rem; font-weight: 500; color: var(--text);
+        border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface);
+        padding: .4rem .9rem; font-size: .88rem; font-weight: 600; color: var(--text); min-height: 2.3rem;
       }
-      .chip.active { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 600; }
-      .chips { margin-top: .75rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+      .chip:hover { border-color: var(--accent); color: var(--accent); }
+      .chip.active { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 700; box-shadow: 0 4px 12px rgba(109,40,217,.28); }
+      .chips { margin-top: .8rem; display: flex; flex-wrap: wrap; gap: .5rem; }
       .small-btn {
-        border-radius: .5rem; border: 1px solid var(--border); background: var(--surface);
-        padding: .375rem .625rem; font-size: .875rem; font-weight: 500; color: var(--text);
+        display: inline-flex; align-items: center; gap: .4rem;
+        border-radius: .65rem; border: 1.5px solid var(--border); background: var(--surface);
+        padding: .42rem .8rem; font-size: .88rem; font-weight: 600; color: var(--text); min-height: 2.3rem;
       }
+      .small-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--surface-2); }
       .danger-btn {
-        border-radius: .5rem; border: 1px solid var(--danger); background: var(--danger-bg);
-        padding: .375rem .625rem; font-size: .875rem; font-weight: 600; color: var(--danger);
+        border-radius: .65rem; border: 1.5px solid var(--danger); background: var(--danger-bg);
+        padding: .42rem .8rem; font-size: .88rem; font-weight: 700; color: var(--danger); min-height: 2.3rem;
       }
       .done-btn {
-        border: 0; border-radius: .5rem; background: var(--ok); color: #fff;
-        padding: .375rem .75rem; font-size: .875rem; font-weight: 700;
+        border: 0; border-radius: .65rem; background: var(--ok); color: #fff;
+        padding: .42rem .95rem; font-size: .9rem; font-weight: 800; min-height: 2.3rem;
+        box-shadow: 0 4px 12px rgba(21,128,61,.28);
       }
+      .done-btn:hover { filter: brightness(1.07); }
       .primary-btn {
-        border: 0; border-radius: 1rem; background: var(--accent); color: var(--on-accent);
-        padding: .75rem 1rem; font-size: 1.125rem; font-weight: 700; width: 100%;
-        box-shadow: 0 4px 16px rgba(109,40,217,.3); margin-top: 1rem;
+        border: 0; border-radius: 1rem; width: 100%; margin-top: 1.1rem;
+        background: linear-gradient(135deg, var(--accent), var(--accent-deep)); color: var(--on-accent);
+        padding: .85rem 1rem; font-size: 1.08rem; font-weight: 800;
+        box-shadow: 0 10px 22px rgba(109,40,217,.32);
       }
-      @media (min-width: 640px) { .primary-btn { width: auto; padding-inline: 2rem; } }
+      .primary-btn:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(109,40,217,.36); }
+      @media (min-width: 640px) { .primary-btn { width: auto; padding-inline: 2.2rem; } }
       .accent-btn {
-        border: 0; border-radius: .5rem; background: var(--accent); color: var(--on-accent);
-        padding: .5rem 1rem; font-weight: 600; margin-top: .75rem;
+        border: 0; border-radius: .7rem; background: var(--accent); color: var(--on-accent);
+        padding: .55rem 1.15rem; font-weight: 700; margin-top: .8rem; min-height: 2.5rem;
+        box-shadow: 0 6px 16px rgba(109,40,217,.28);
       }
-      .grid2 { margin-top: .75rem; display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
-      .error { margin: .75rem 0 0; font-weight: 600; color: var(--danger); }
-      .notice { margin: .75rem 0 0; font-weight: 600; color: var(--ok); }
+      .accent-btn:hover { filter: brightness(1.08); }
+      .grid2 { margin-top: .85rem; display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+      @media (max-width: 420px) { .grid2 { grid-template-columns: 1fr; } }
+      .error { margin: .8rem 0 0; font-weight: 700; color: var(--danger); }
+      .notice { margin: .8rem 0 0; font-weight: 700; color: var(--ok); }
 
       .quick {
-        margin-top: 1rem; border-radius: 1rem; border: 1px solid var(--accent);
-        background: var(--accent-soft); padding: .75rem;
+        margin-top: 1.1rem; border-radius: 1.25rem; border: 1.5px solid var(--border);
+        background: linear-gradient(160deg, var(--accent-soft), var(--surface-2));
+        padding: clamp(.9rem, 2.5vw, 1.25rem);
       }
-      @media (min-width: 640px) { .quick { padding: 1rem; } }
-      .quick h3 { margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--accent); }
-      .quick p { margin: .125rem 0 0; font-size: .875rem; color: var(--dim); }
-      .quick .label { margin-top: .75rem; }
+      .quick h3 { margin: 0; font-size: 1.3rem; font-weight: 700; color: var(--accent); line-height: 1.6; }
+      .quick p { margin: .15rem 0 0; font-size: .9rem; color: var(--dim); }
+      .quick .label { margin-top: .85rem; }
+      .quick .input { background: var(--surface); }
 
-      .group-title { margin: 1.25rem 0 .5rem; display: flex; align-items: center; gap: .5rem; font-size: .875rem; font-weight: 700; color: var(--dim); }
-      .group-title .count { border-radius: 999px; background: var(--accent-soft); padding: .125rem .5rem; font-size: .75rem; font-weight: 700; color: var(--accent); }
-      ul.items { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
-      .item { display: flex; gap: .75rem; border-radius: 1rem; border: 1px solid var(--border); background: var(--surface); padding: .75rem; }
+      /* ---------- items ---------- */
+      .group-title {
+        margin: 1.5rem 0 .65rem; display: flex; align-items: center; gap: .55rem;
+        font-size: .92rem; font-weight: 800; color: var(--dim);
+      }
+      .group-title::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+      .group-title .count {
+        order: 3; border-radius: 999px; background: var(--accent-soft);
+        padding: .1rem .6rem; font-size: .78rem; font-weight: 800; color: var(--accent);
+        font-variant-numeric: tabular-nums;
+      }
+      ul.items { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+      .item {
+        display: flex; gap: .8rem; border-radius: 1.15rem;
+        border: 1.5px solid var(--border); background: var(--surface);
+        padding: .9rem 1rem; transition: border-color .18s, box-shadow .18s;
+      }
+      .item:hover { border-color: var(--accent); box-shadow: var(--shadow); }
       .item.past { border-color: var(--warn); background: var(--warn-bg); }
-      .item.editing { display: block; border-color: var(--accent); background: var(--surface-2); }
+      .item.editing { display: block; border-color: var(--accent); background: var(--surface-2); box-shadow: var(--ring); }
       .item .body { min-width: 0; flex: 1; }
-      .item .title { margin: 0; font-size: 1rem; font-weight: 600; overflow-wrap: break-word; }
+      .item .title { margin: 0; font-size: 1.05rem; font-weight: 700; overflow-wrap: break-word; line-height: 1.55; }
       .item .title.done { color: var(--dim); text-decoration: line-through; }
-      .item .notes { margin: .125rem 0 0; font-size: .875rem; color: var(--dim); overflow-wrap: break-word; }
-      .item .when { margin: .25rem 0 0; font-size: .875rem; font-weight: 500; color: var(--dim); }
-      .item .when.overdue { color: var(--danger); }
-      .item .when.past { color: var(--warn); }
-      .item .actions { margin-top: .5rem; display: flex; flex-wrap: wrap; gap: .5rem; }
-      .cat-dot { margin-top: .375rem; width: .75rem; height: .75rem; flex-shrink: 0; border-radius: 999px; }
-      .bell { margin-top: .125rem; flex-shrink: 0; color: var(--accent); }
-      .bell.past { color: var(--warn); }
-      .badge { margin-inline-start: .5rem; border-radius: 999px; padding: .125rem .5rem; font-size: .75rem; font-weight: 700; color: #fff; white-space: nowrap; }
+      .item .notes { margin: .2rem 0 0; font-size: .9rem; color: var(--dim); overflow-wrap: break-word; }
+      .item .when { margin: .4rem 0 0; font-size: .88rem; font-weight: 600; color: var(--dim); font-variant-numeric: tabular-nums; }
+      .item .when.overdue { color: var(--danger); font-weight: 800; }
+      .item .when.past { color: var(--warn); font-weight: 800; }
+      .item .actions { margin-top: .7rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+      .cat-dot { margin-top: .45rem; width: .8rem; height: .8rem; flex-shrink: 0; border-radius: 999px; box-shadow: 0 0 0 3px var(--surface-2); }
+      .bell {
+        width: 2.3rem; height: 2.3rem; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+        border-radius: .75rem; background: var(--accent-soft); color: var(--accent);
+      }
+      .bell.past { background: var(--warn-bg); color: var(--warn); }
+      .badge { margin-inline-start: .55rem; border-radius: 999px; padding: .12rem .6rem; font-size: .74rem; font-weight: 800; color: #fff; white-space: nowrap; vertical-align: middle; }
       .badge-urgent { background: var(--danger-bg); color: var(--danger); }
 
-      .summary-box { margin-top: .75rem; border-radius: 1rem; border: 1px solid var(--gold); background: var(--surface-2); padding: 1rem; }
-      .summary-box.empty { border-style: dashed; border-color: var(--border); }
+      /* ---------- summary / notes / misc ---------- */
+      .summary-box {
+        margin-top: 1.4rem; border-radius: 1.25rem; border: 1.5px solid var(--gold);
+        background: linear-gradient(160deg, var(--gold-soft), var(--surface));
+        padding: clamp(1rem, 2.5vw, 1.35rem);
+      }
+      .summary-box.empty { border-style: dashed; border-color: var(--border); background: var(--surface-2); }
       .summary-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; }
-      .summary-head h3 { margin: 0; font-size: 1.25rem; font-weight: 700; color: var(--accent); }
-      .summary-head .at { font-size: .75rem; color: var(--dim); }
-      .summary-stats { margin-top: .5rem; display: flex; flex-wrap: wrap; gap: .375rem; font-size: .75rem; font-weight: 600; }
-      .summary-stats span { border-radius: 999px; padding: .25rem .5rem; }
-      .summary-text { margin: .75rem 0 0; font-size: 1.125rem; white-space: pre-line; }
-      .summary-box .small-btn { margin-top: .75rem; }
-      .summary-box p.small { margin: .25rem 0 0; color: var(--dim); }
+      .summary-head h3 { margin: 0; font-size: 1.35rem; font-weight: 700; color: var(--accent); line-height: 1.6; }
+      .summary-head .at { font-size: .78rem; font-weight: 600; color: var(--dim); font-variant-numeric: tabular-nums; }
+      .summary-stats { margin-top: .6rem; display: flex; flex-wrap: wrap; gap: .4rem; font-size: .78rem; font-weight: 800; }
+      .summary-stats span { border-radius: 999px; padding: .28rem .7rem; font-variant-numeric: tabular-nums; }
+      .summary-text { margin: .85rem 0 0; font-size: 1.15rem; white-space: pre-line; }
+      .summary-box .small-btn { margin-top: .9rem; }
+      .summary-box p.small { margin: .3rem 0 0; color: var(--dim); }
+      .empty-day {
+        margin-top: 1.1rem; border-radius: 1.15rem; border: 1.5px dashed var(--border);
+        background: var(--surface-2); padding: 1.2rem; color: var(--dim); font-weight: 600; text-align: center;
+      }
+      .day-note { margin-top: 1.5rem; }
+      .day-note textarea { font-size: 1.12rem; resize: vertical; background: var(--surface-2); }
 
-      .empty-day { margin-top: 1rem; border-radius: 1rem; border: 1px dashed var(--border); padding: 1rem; color: var(--dim); }
-      .day-note { margin-top: 1.25rem; }
-      .day-note textarea { font-size: 1.125rem; resize: vertical; }
-
-      .tabs { margin-top: .75rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: .25rem; border-radius: 1rem; background: var(--surface-2); padding: .25rem; }
+      .tabs {
+        margin-top: 1rem; display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem;
+        border-radius: 1.1rem; background: var(--surface-2); border: 1px solid var(--border); padding: .35rem;
+      }
       .tab {
         display: flex; align-items: center; justify-content: center; gap: .5rem;
-        border: 0; border-radius: .75rem; background: transparent; padding: .625rem .75rem;
-        font-size: 1rem; font-weight: 700; color: var(--dim);
+        border: 0; border-radius: .85rem; background: transparent; padding: .65rem .5rem;
+        font-size: 1rem; font-weight: 800; color: var(--dim); min-height: 2.9rem;
       }
-      .tab.active { background: var(--accent); color: var(--on-accent); box-shadow: 0 2px 8px rgba(109,40,217,.3); }
-      .add-section { margin-top: 1rem; }
-      .add-section .sub { margin: .25rem 0 0; font-size: .875rem; color: var(--dim); }
-      .search-wrap { margin-top: 1rem; }
+      .tab:hover { color: var(--accent); }
+      .tab.active {
+        background: linear-gradient(135deg, var(--accent), var(--accent-deep)); color: var(--on-accent);
+        box-shadow: 0 6px 16px rgba(109,40,217,.3);
+      }
+      .add-section { margin-top: 1.1rem; }
+      .add-section .sub { margin: .3rem 0 0; font-size: .9rem; color: var(--dim); }
+      .search-wrap { margin-top: 1.1rem; position: relative; }
+      .search-wrap .search-icon {
+        position: absolute; inset-inline-start: .95rem; top: 50%; transform: translateY(-50%);
+        color: var(--dim); display: flex; pointer-events: none;
+      }
+      .search-wrap .input { padding-inline-start: 2.9rem; border-radius: 999px; box-shadow: var(--shadow); min-height: 3.2rem; }
       .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-      .done-section { margin-top: 1.5rem; }
-      .done-section .card { margin-top: .75rem; }
-      .backup { margin-top: 1rem; }
-      .backup .row { margin-top: .75rem; display: flex; flex-wrap: wrap; gap: .5rem; }
-      .backup p { margin: .375rem 0 0; }
+      .done-section { margin-top: 1.6rem; }
+      .done-section .card { margin-top: .85rem; }
+      .backup { margin-top: 1.1rem; }
+      .backup .row { margin-top: .95rem; display: flex; flex-wrap: wrap; gap: .6rem; }
+      .backup p { margin: .45rem 0 0; }
       [hidden] { display: none !important; }
-      @media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after { transition: none !important; }
+      }
+      @media print {
+        body { background: #fff; }
+        .hero { box-shadow: none; }
+        .week-strip, .quick, .add-section, .search-wrap, .backup, .cal-card,
+        #toast, .item .actions, .day-note .accent-btn, .done-section { display: none !important; }
+        .card { box-shadow: none; break-inside: avoid; }
+        .offset { margin-right: 0; }
+      }
+      /* ---------- language toggle & LTR ---------- */
+      .hero-side { display: flex; flex-direction: column; align-items: flex-end; gap: .6rem; }
+      .lang-toggle {
+        display: inline-flex; gap: .25rem; padding: .25rem;
+        border: 1px solid rgba(255,255,255,.32); background: rgba(255,255,255,.12);
+        border-radius: 999px;
+      }
+      .lang-btn {
+        border: 0; background: transparent; color: #fff; min-height: 2.1rem;
+        border-radius: 999px; padding: .3rem 1rem; font-weight: 700; font-size: .92rem;
+      }
+      .lang-btn:hover { background: rgba(255,255,255,.18); }
+      .lang-btn.active { background: #fff; color: var(--accent-deep); box-shadow: 0 4px 12px rgba(0,0,0,.18); }
+      [dir="ltr"] .font-hand { font-family: "IBM Plex Sans Arabic", "Segoe UI", system-ui, sans-serif; letter-spacing: -.01em; }
+      [dir="ltr"] .hero h1 { line-height: 1.3; }
+      @media (min-width: 1024px) {
+        [dir="ltr"] .layout { grid-template-columns: 370px minmax(0,1fr); }
+        [dir="ltr"] .cal-card { grid-column: 1; }
+        [dir="ltr"] .day-card { grid-column: 2; }
+        [dir="ltr"] .offset { margin-right: 0; margin-left: 386px; }
+      }
+      @media print { [dir="ltr"] .offset { margin-left: 0; } }
+
+      /* ---------- notifications & morning brief ---------- */
+      .hero-tools { display: flex; align-items: center; gap: .55rem; }
+      .notif-btn {
+        position: relative; width: 2.75rem; height: 2.75rem; min-height: 0; flex-shrink: 0;
+        display: flex; align-items: center; justify-content: center;
+        border: 1px solid rgba(255,255,255,.32); background: rgba(255,255,255,.12);
+        border-radius: 999px; color: #fff;
+      }
+      .notif-btn:hover { background: rgba(255,255,255,.22); }
+      .notif-badge {
+        position: absolute; top: -.3rem; inset-inline-end: -.3rem;
+        min-width: 1.35rem; height: 1.35rem; padding: 0 .3rem;
+        display: flex; align-items: center; justify-content: center;
+        border-radius: 999px; background: #dc2626; color: #fff;
+        font-size: .75rem; font-weight: 800; font-variant-numeric: tabular-nums;
+        box-shadow: 0 2px 8px rgba(0,0,0,.3);
+      }
+      .notif-panel { margin-top: 1.1rem; }
+      .notif-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem; }
+      .notif-status { margin: .45rem 0 0; font-size: .9rem; color: var(--dim); font-weight: 600; }
+      .notif-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+      .alert-list { margin-top: 1rem; display: grid; gap: .55rem; }
+      .alert-row {
+        display: flex; align-items: center; gap: .8rem; width: 100%; text-align: start;
+        border: 1.5px solid var(--border); background: var(--surface-2);
+        border-radius: 1rem; padding: .7rem .9rem; color: var(--text); font-weight: 600;
+      }
+      .alert-row:hover { border-color: var(--accent); }
+      .alert-row .a-icon {
+        width: 2.3rem; height: 2.3rem; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+        border-radius: .75rem; background: var(--accent-soft); color: var(--accent);
+      }
+      .alert-row.danger .a-icon { background: var(--danger-bg); color: var(--danger); }
+      .alert-row.warn .a-icon { background: var(--warn-bg); color: var(--warn); }
+      .alert-row .a-when { margin-inline-start: auto; flex-shrink: 0; font-size: .82rem; color: var(--dim); font-weight: 700; }
+      .alert-empty { margin: 1rem 0 0; color: var(--dim); font-weight: 600; }
+      .brief { margin-top: 1.1rem; }
+      .brief-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 1rem; }
+      .brief h2 { font-size: 1.6rem; }
+      .brief-sub { margin: 0; color: var(--dim); font-weight: 600; }
+      .brief-grid { margin-top: 1rem; display: grid; gap: .8rem; }
+      @media (min-width: 900px) { .brief-grid { grid-template-columns: 1.1fr 1.3fr 1fr; } }
+      .brief-col {
+        border: 1.5px solid var(--border); border-radius: 1.15rem;
+        background: var(--surface-2); padding: .95rem 1.05rem;
+      }
+      .brief-col h3 {
+        margin: 0 0 .6rem; display: flex; align-items: center; gap: .5rem;
+        font-size: .92rem; font-weight: 800; color: var(--accent);
+      }
+      .brief-focus { font-size: 1.12rem; font-weight: 800; line-height: 1.6; margin: 0; overflow-wrap: break-word; }
+      .brief-note { margin: .4rem 0 0; font-size: .9rem; color: var(--dim); font-weight: 600; }
+      .brief-list { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+      .brief-list li { display: flex; gap: .7rem; align-items: baseline; font-weight: 600; }
+      .brief-list .b-time {
+        flex-shrink: 0; min-width: 4.6rem; font-size: .85rem; font-weight: 800; color: var(--accent);
+        font-variant-numeric: tabular-nums;
+      }
+      .brief-list .done { color: var(--dim); text-decoration: line-through; }
+      .brief-empty { margin: 0; color: var(--dim); font-weight: 600; }
+      .brief-actions { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+      .brief-actions .accent-btn { margin-top: 0; }
+      .kbd-hint { margin-inline-start: auto; font-size: .8rem; color: var(--dim); font-weight: 600; }
+      .kbd-hint kbd {
+        font-family: inherit; font-weight: 800; background: var(--surface-2);
+        border: 1px solid var(--border); border-bottom-width: 2px;
+        border-radius: .4rem; padding: .05rem .45rem;
+      }
+      @media print { .brief, .notif-panel { display: none !important; } }
     </style>
   </head>
   <body>
     <main>
       <section class="hero">
-        <p class="kicker">متابعة يومية وتذكيرات · نسخة الكمبيوتر</p>
-        <h1 class="font-hand" id="hero-date"></h1>
+        <div class="hero-top">
+          <div>
+            <p class="kicker">متابعة يومية وتذكيرات · نسخة الكمبيوتر</p>
+            <h1 class="font-hand" id="hero-date"></h1>
+          </div>
+          <div class="hero-side">
+            <div class="hero-tools">
+            <button type="button" class="notif-btn" id="notif-btn" aria-label="مركز الإشعارات" aria-expanded="false">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+              <span class="notif-badge" id="notif-badge" hidden></span>
+            </button>
+            <div class="lang-toggle" role="group" aria-label="Language / اللغة">
+              <button type="button" class="lang-btn" data-lang="ar" aria-pressed="true">العربية</button>
+              <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">English</button>
+            </div>
+            </div>
+            <span class="hero-clock" id="hero-clock"></span>
+          </div>
+        </div>
         <div class="stats" id="hero-stats"></div>
+        <div class="hero-progress" id="hero-progress"></div>
+        <div class="week-strip" id="week-strip" role="group" aria-label="أيام الأسبوع"></div>
         <div id="hero-alert"></div>
         <div id="hero-next"></div>
         <p class="hero-line" id="hero-summary-line"></p>
         <p class="hero-note" id="save-note">اللي تكتبه بيتحفظ تلقائيًا على الجهاز ده، فتقفل وتفتح تلاقيه زي ما هو.</p>
       </section>
+
+      <section class="card notif-panel" id="notif-panel" aria-label="مركز الإشعارات" hidden></section>
+
+      <section class="card brief" id="brief" aria-label="بداية اليوم"></section>
 
       <p id="toast" role="status"></p>
 
@@ -315,7 +597,8 @@
         </section>
 
         <section class="card day-card" aria-label="تفاصيل اليوم">
-          <h2 class="font-hand" id="day-title"></h2>
+          <div class="day-head"><h2 class="font-hand" id="day-title"></h2><p class="day-sub" id="day-sub"></p>
+            <button type="button" class="small-btn" id="day-plan-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>نزّل خطة اليوم</button></div>
 
           <form class="quick" id="quick-form" aria-label="اكتب مهمة واختار يومها">
             <h3 class="font-hand">مهام اليوم</h3>
@@ -326,7 +609,7 @@
             <div class="grid2">
               <div>
                 <label class="label" for="quick-date">يوم المهمة</label>
-                <input class="input" id="quick-date" type="date" />
+                <input class="input" id="quick-date" type="date" aria-label="يوم المهمة" />
               </div>
               <div>
                 <label class="label" for="quick-priority">الأولوية</label>
@@ -355,7 +638,7 @@
       </div>
 
       <section class="card add-section offset" aria-label="إضافة جديدة">
-        <h2 class="font-hand">ضيف حاجة جديدة</h2>
+        <div class="section-head"><span class="section-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><h2 class="font-hand">ضيف حاجة جديدة</h2></div>
         <p class="sub">اختار النوع واليوم، وهتظهر في يومها في الـcalendar.</p>
         <div class="tabs" role="group" aria-label="نوع الإضافة" id="add-tabs"></div>
 
@@ -366,7 +649,7 @@
           <div class="grid2">
             <div>
               <label class="label" for="add-date" id="add-date-label">يوم المهمة</label>
-              <input class="input" id="add-date" type="date" />
+              <input class="input" id="add-date" type="date" aria-label="يوم المهمة" />
             </div>
             <div id="add-category-wrap" hidden>
               <label class="label" for="add-category">النوع</label>
@@ -386,17 +669,17 @@
             </div>
             <div id="add-remind-wrap" hidden>
               <label class="label" for="add-remind-time">الساعة</label>
-              <input class="input" id="add-remind-time" type="time" value="08:00" />
+              <input class="input" id="add-remind-time" type="time" value="08:00" aria-label="الساعة" />
             </div>
           </div>
           <div class="grid2" id="add-event-times" hidden>
             <div>
               <label class="label" for="add-start">من الساعة (اختياري)</label>
-              <input class="input" id="add-start" type="time" />
+              <input class="input" id="add-start" type="time" aria-label="من الساعة" />
             </div>
             <div>
               <label class="label" for="add-end">للساعة (اختياري)</label>
-              <input class="input" id="add-end" type="time" />
+              <input class="input" id="add-end" type="time" aria-label="للساعة" />
             </div>
           </div>
           <div class="chips" id="add-time-chips" hidden></div>
@@ -410,6 +693,7 @@
 
       <div class="search-wrap offset">
         <label class="sr-only" for="search">دور في الأحداث والمهام والتذكيرات</label>
+        <span class="search-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>
         <input class="input" id="search" type="search" placeholder="دور في الأحداث والمهام والتذكيرات…" />
       </div>
       <section class="card offset" id="search-results" aria-label="نتائج البحث" style="margin-top:.75rem" hidden></section>
@@ -417,11 +701,11 @@
       <section class="done-section offset" id="done-section" aria-label="اللي خلص" hidden></section>
 
       <section class="card backup offset" aria-label="الحفظ والنسخة الاحتياطية">
-        <h2 class="font-hand">الحفظ على الجهاز ده</h2>
+        <div class="section-head"><span class="section-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg></span><h2 class="font-hand">الحفظ على الجهاز ده</h2></div>
         <p class="muted small">مهامك وأحداثك وتذكيراتك وملاحظاتك وملخصاتك بتتحفظ تلقائيًا في نفس المتصفح على الكمبيوتر ده، حتى لو قفلت الصفحة أو الجهاز. بس لو مسحت بيانات المتصفح أو غيّرت الجهاز، الحفظ ده مش هيتنقل لوحده، فخد نسخة احتياطية كل فترة.</p>
         <div class="row">
-          <button type="button" class="small-btn" id="backup-download">نزّل نسخة احتياطية</button>
-          <button type="button" class="small-btn" id="backup-restore">استرجع نسخة احتياطية</button>
+          <button type="button" class="small-btn" id="backup-download"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>نزّل نسخة احتياطية</button>
+          <button type="button" class="small-btn" id="backup-restore"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>استرجع نسخة احتياطية</button>
           <input type="file" id="backup-file" accept="application/json,.json" hidden />
         </div>
         <p class="notice" id="backup-notice" role="status" hidden></p>
@@ -442,18 +726,375 @@
         calendar: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
         chevDown: '<svg class="chev" id="chev-svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
         chevRight: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>',
-        chevLeft: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>'
+        chevLeft: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>',
+        alert: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></svg>',
+        clock: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+        target: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>',
+        list: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>'
       };
+
+      /* ---------- language: Arabic / English ---------- */
+      var LANG = "ar";
+      try { if (localStorage.getItem("mina-lang") === "en") LANG = "en"; } catch (e) {}
+      var dayFmt, dayShortFmt, monthFmt, timeFmt;
+      function refreshFormatters() {
+        var loc = LANG === "en" ? "en-GB" : "ar-EG-u-nu-latn";
+        dayFmt = new Intl.DateTimeFormat(loc, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+        dayShortFmt = new Intl.DateTimeFormat(loc, { weekday: "short", day: "numeric", month: "short" });
+        monthFmt = new Intl.DateTimeFormat(loc, { month: "long", year: "numeric" });
+        timeFmt = new Intl.DateTimeFormat(LANG === "en" ? "en-US" : "ar-EG-u-nu-latn", { hour: "numeric", minute: "2-digit" });
+      }
+      refreshFormatters();
+
+      var PHRASES = [
+        ["متابعة يومية وتذكيرات · نسخة الكمبيوتر", "Daily Follow-up & Reminders · Computer version"],
+        ["متابعة يومية وتذكيرات - نسخة الكمبيوتر", "Daily Follow-up & Reminders - Computer version"],
+        ["اللي تكتبه بيتحفظ تلقائيًا على الجهاز ده، فتقفل وتفتح تلاقيه زي ما هو.", "Everything you write is saved automatically on this device, so it is right here when you come back."],
+        ["المتصفح منع الحفظ على الجهاز ده، فاللي تكتبه ممكن يضيع لو قفلت الصفحة. نزّل نسخة احتياطية من تحت قبل ما تقفل.", "The browser blocked saving on this device, so what you write may be lost if you close the page. Download a backup below before closing."],
+        ["افتح الـcalendar واختار اليوم", "Open the calendar and choose a day"],
+        ["اقفل الـcalendar", "Close the calendar"],
+        ["الـcalendar", "Calendar"],
+        ["افتح الأيام", "Open days"],
+        ["اقفلها", "Close"],
+        ["دوس على الـcalendar عشان تنزل الأيام وتختار اليوم اللي عايز تشوف مهامه.", "Tap the calendar to open the days and pick the day whose tasks you want to see."],
+        ["الشهر اللي فات", "Previous month"],
+        ["الشهر الجاي", "Next month"],
+        ["ارجع للنهاردة", "Back to today"],
+        ["ملخص اليوم جاهز", "Day summary ready"],
+        ["مهمة مفتوحة", "open task(s)"],
+        ["تفاصيل اليوم", "Day details"],
+        ["اكتب مهمة واختار يومها", "Write a task and choose its day"],
+        ["اكتب المهمة واختار يومها، وبعد ما تعملها دوس «تمت» تحتها.", "Write the task, choose its day, and tap “Done” under it once you finish it."],
+        ["اكتب المهمة هنا…", "Write the task here…"],
+        ["يوم المهمة", "Task day"],
+        ["الأولوية", "Priority"],
+        ["ضيف المهمة في يومها", "Add the task to its day"],
+        ["ملاحظة اليوم", "Day note"],
+        ["اكتب اللي حصل في اليوم ده…", "Write what happened on this day…"],
+        ["ثبّت الملاحظة", "Pin the note"],
+        ["إضافة جديدة", "Add new"],
+        ["ضيف حاجة جديدة", "Add something new"],
+        ["اختار النوع واليوم، وهتظهر في يومها في الـcalendar.", "Choose the type and the day, and it will appear on its day in the calendar."],
+        ["نوع الإضافة", "Type to add"],
+        ["عنوان المهمة", "Task title"],
+        ["عنوان الحدث", "Event title"],
+        ["عنوان التذكير", "Reminder title"],
+        ["مثال: زيارة موقع العميل", "Example: Client site visit"],
+        ["مثال: متابعة مع العميل", "Example: Follow up with the client"],
+        ["مثال: أكلم كومار", "Example: Call Kumar"],
+        ["التذكير يروح ليوم", "Reminder day"],
+        ["يوم الحدث", "Event day"],
+        ["من الساعة (اختياري)", "From (optional)"],
+        ["للساعة (اختياري)", "To (optional)"],
+        ["من الساعة", "From"],
+        ["للساعة", "To"],
+        ["ملاحظات (اختياري)", "Notes (optional)"],
+        ["أي تفاصيل عايز تفتكرها", "Any details you want to remember"],
+        ["ضيف الحدث", "Add event"],
+        ["ضيف المهمة", "Add task"],
+        ["ضيف التذكير", "Add reminder"],
+        ["دور في الأحداث والمهام والتذكيرات…", "Search events, tasks and reminders…"],
+        ["دور في الأحداث والمهام والتذكيرات", "Search events, tasks and reminders"],
+        ["نتائج البحث", "Search results"],
+        ["مفيش حاجة مطابقة لبحثك.", "Nothing matches your search."],
+        ["اللي خلص", "Completed"],
+        ["شوف اللي خلص", "Show completed"],
+        ["اخفي اللي خلص", "Hide completed"],
+        ["أحداث خلصت", "Completed events"],
+        ["مهام خلصت", "Completed tasks"],
+        ["تذكيرات خلصت", "Completed reminders"],
+        ["الحفظ والنسخة الاحتياطية", "Saving & backup"],
+        ["الحفظ على الجهاز ده", "Saving on this device"],
+        ["مهامك وأحداثك وتذكيراتك وملاحظاتك وملخصاتك بتتحفظ تلقائيًا في نفس المتصفح على الكمبيوتر ده، حتى لو قفلت الصفحة أو الجهاز. بس لو مسحت بيانات المتصفح أو غيّرت الجهاز، الحفظ ده مش هيتنقل لوحده، فخد نسخة احتياطية كل فترة.", "Your tasks, events, reminders, notes and summaries are saved automatically in this browser on this computer, even if you close the page or the device. But if you clear the browser data or change devices, that saved copy will not move by itself, so take a backup every now and then."],
+        ["نزّل نسخة احتياطية", "Download backup"],
+        ["استرجع نسخة احتياطية", "Restore backup"],
+        ["أحداث النهاردة", "Events today"],
+        ["مهام النهاردة", "Tasks today"],
+        ["مهام متأخرة", "Overdue tasks"],
+        ["تذكيرات النهاردة", "Reminders today"],
+        ["أقرب تذكير:", "Next reminder:"],
+        ["ملخص النهاردة جاهز، هتلاقيه تحت في تفاصيل اليوم.", "Today's summary is ready — you will find it below in the day details."],
+        ["ملخص اليوم بيتجهز الساعة 3 العصر وبيتحفظ هنا، وتقدر تعمله بنفسك في أي وقت.", "The day summary is prepared at 3 PM and saved here, and you can generate it yourself anytime."],
+        ["اليوم المختار:", "Selected day:"],
+        ["اليوم المختار", "Selected day"],
+        ["فيه ملخص", "has a summary"],
+        ["متأكد؟ احذف", "Sure? Delete"],
+        ["إلغاء", "Cancel"],
+        ["حذف", "Delete"],
+        ["حفظ", "Save"],
+        ["تعديل", "Edit"],
+        ["خلّصته", "Done"],
+        ["رجّعه", "Reopen"],
+        ["رجّعها", "Reopen"],
+        ["تمت ✓", "Done ✓"],
+        ["أجّل لبكرة", "Postpone to tomorrow"],
+        ["أجّل ساعة", "Postpone 1 hour"],
+        ["طول اليوم", "All day"],
+        ["من غير تاريخ", "No date"],
+        ["فات وقته", "Past due"],
+        ["عاجلة", "Urgent"],
+        ["عادية", "Normal"],
+        ["شغل", "Work"],
+        ["اجتماع", "Meeting"],
+        ["مكالمة", "Call"],
+        ["شخصي", "Personal"],
+        ["النوع", "Category"],
+        ["الساعة", "Time"],
+        ["اليوم", "Day"],
+        ["ملاحظات", "Notes"],
+        ["المهمة", "Task"],
+        ["ملخص اليوم", "Day summary"],
+        ["حدّث الملخص دلوقتي", "Update the summary now"],
+        ["اعمل الملخص دلوقتي", "Generate the summary now"],
+        ["الملخص بيتجهز الساعة 3 العصر وبيتحفظ هنا. لو عايزه دلوقتي، اعمله بنفسك:", "The summary is prepared at 3 PM and saved here. If you want it now, generate it yourself:"],
+        ["اليوم ده لسه جاي، والملخص بيتعمل في يومه الساعة 3 العصر.", "This day is still to come; its summary is generated on the day at 3 PM."],
+        ["مفيش ملخص لليوم ده. تقدر تعمله دلوقتي من اللي مكتوب فيه:", "No summary for this day yet. You can generate it now from what is recorded:"],
+        ["أحداث اليوم", "Today's events"],
+        ["تذكيرات اليوم", "Today's reminders"],
+        ["مهام اليوم", "Today's tasks"],
+        ["متأخرة من قبل", "Overdue from before"],
+        ["مهام من غير تاريخ", "Tasks with no date"],
+        ["اليوم ده فاضي لحد دلوقتي. اكتب مهمة من فوق واختار يومها، أو ضيف حدث أو تذكير من تحت، وهيظهر في اليوم ده.", "This day is empty so far. Write a task above and choose its day, or add an event or reminder below, and it will appear on this day."],
+        ["النهاردة", "Today"],
+        ["بكرة", "Tomorrow"],
+        ["امبارح", "Yesterday"],
+        ["بعد بكرة", "Day after tomorrow"],
+        ["8 الصبح", "8 AM"],
+        ["12 الضهر", "12 PM"],
+        ["3 العصر", "3 PM"],
+        ["8 بالليل", "8 PM"],
+        ["أحداث", "Events"],
+        ["مهام", "Tasks"],
+        ["تذكيرات", "Reminders"],
+        ["حدث", "Event"],
+        ["تذكير", "Reminder"],
+        ["مهمة", "Task"],
+        ["دلوقتي", "now"],
+        ["أيام الأسبوع", "Days of the week"],
+        ["نزّل خطة اليوم", "Download day plan"],
+        ["بداية اليوم", "Start of the day"],
+        ["مركز الإشعارات", "Notification center"],
+        ["ساعتين", "2 hours"],
+        ["يومين", "2 days"],
+        ["ملخص اليوم جاهز تحت", "Day summary is ready below"],
+        ["تمام، اتعلّم عليها إنها خلصت ✓", "Done — marked as completed ✓"],
+        ["رجعناها مفتوحة تاني", "Reopened"],
+        ["اتأجلت لبكرة", "Postponed to tomorrow"],
+        ["اتأجل التذكير ساعة", "Reminder postponed by 1 hour"],
+        ["اتحذفت المهمة", "Task deleted"],
+        ["اتحذف التذكير", "Reminder deleted"],
+        ["اتحذف الحدث", "Event deleted"],
+        ["اتحفظ التعديل", "Changes saved"],
+        ["اكتب عنوان الحدث الأول", "Write the event title first"],
+        ["اكتب عنوان المهمة الأول", "Write the task title first"],
+        ["اكتب عنوان التذكير الأول", "Write the reminder title first"],
+        ["اختار يوم الحدث", "Choose the event day"],
+        ["وقت النهاية قبل وقت البداية، راجعهم", "The end time is before the start time — please check them"],
+        ["اختار يوم ووقت التذكير", "Choose the reminder day and time"],
+        ["اكتب المهمة الأول", "Write the task first"],
+        ["اختار يوم المهمة أو علّم على «من غير تاريخ»", "Choose the task day or pick “No date”"],
+        ["اختار يوم المهمة", "Choose the task day"],
+        ["اختار يوم التذكير", "Choose the reminder day"],
+        ["اختار وقت التذكير", "Choose the reminder time"],
+        ["اتضاف الحدث في يومه", "Event added to its day"],
+        ["اتضافت المهمة", "Task added"],
+        ["اتضاف التذكير في يومه", "Reminder added to its day"],
+        ["اتحفظت ملاحظة اليوم على الجهاز ده ✓", "Day note saved on this device ✓"],
+        ["اتثبتت ملاحظة اليوم", "Day note pinned"],
+        ["نزّلت النسخة الاحتياطية، احفظ الملف في مكان أمين.", "Backup downloaded — keep the file somewhere safe."],
+        ["استرجعت النسخة الاحتياطية واتحفظت على الجهاز ده ✓", "Backup restored and saved on this device ✓"],
+        ["استرجعت النسخة الاحتياطية ✓", "Backup restored ✓"],
+        ["الملف ده مش نسخة احتياطية سليمة من الصفحة دي، ما اتغيّرش حاجة.", "That file is not a valid backup from this page; nothing was changed."],
+        ["ما قدرناش نقرا الملف، جرّب تاني.", "We could not read the file — please try again."]
+      ];
+      var PATTERNS = [
+        [/^خلّصت الحدث: /, "Mark event done: "],
+        [/^رجّع الحدث: /, "Reopen event: "],
+        [/^عدّل الحدث: /, "Edit event: "],
+        [/^رجّع المهمة: /, "Reopen task: "],
+        [/^تمت: /, "Done: "],
+        [/^أجّل لبكرة: /, "Postpone to tomorrow: "],
+        [/^أجّل ساعة: /, "Postpone 1 hour: "],
+        [/^عدّل التذكير: /, "Edit reminder: "],
+        [/^رجّع التذكير: /, "Reopen reminder: "],
+        [/^خلّصت التذكير: /, "Mark reminder done: "],
+        [/^عدّل: /, "Edit: "],
+        [/عندك (\d+) تذكير فات وقته ولسه ما خلّصتوش\./g, "You have $1 reminder(s) past due that are not done yet."],
+        [/اتضافت المهمة في /g, "Task added to "],
+        [/اتعمل الساعة /g, "Generated at "],
+        [/متأخرة (\d+) يوم/g, "$1 day(s) overdue"],
+        [/بعد (\d+) يوم/g, "in $1 day(s)"],
+        [/بعد (\d+) دقيقة/g, "in $1 minute(s)"],
+        [/من (\d+) دقيقة/g, "$1 minute(s) ago"],
+        [/بعد (\d+) ساعات/g, "in $1 hours"],
+        [/من (\d+) ساعات/g, "$1 hours ago"],
+        [/بعد (\d+) أيام/g, "in $1 days"],
+        [/من (\d+) أيام/g, "$1 days ago"],
+        [/بعد دقيقة/g, "in 1 minute"],
+        [/من دقيقة/g, "1 minute ago"],
+        [/بعد ساعة/g, "in 1 hour"],
+        [/من ساعة/g, "1 hour ago"],
+        [/بعد ساعتين/g, "in 2 hours"],
+        [/من ساعتين/g, "2 hours ago"],
+        [/بعد يومين/g, "in 2 days"],
+        [/من يومين/g, "2 days ago"],
+        [/بعد يوم/g, "in 1 day"],
+        [/من يوم/g, "1 day ago"],
+        [/^ملخص (?=[^\n]*\d)/gm, "Summary — "],
+        [/أحداث اليوم \((\d+) من (\d+) خلصت\):/g, "Today's events ($1 of $2 done):"],
+        [/أحداث اليوم: مفيش أحداث مسجلة\./g, "Today's events: none recorded."],
+        [/مهام خلصت النهاردة \((\d+)\):/g, "Tasks completed today ($1):"],
+        [/لسه مفتوح من مهام النهاردة \((\d+)\):/g, "Still open from today's tasks ($1):"],
+        [/مهام النهاردة: مفيش مهام مسجلة لليوم ده\./g, "Today's tasks: none recorded for this day."],
+        [/متأخر من قبل \((\d+)\):/g, "Overdue from before ($1):"],
+        [/تذكيرات اليوم \((\d+) من (\d+) خلصت\):/g, "Today's reminders ($1 of $2 done):"],
+        [/ملاحظتك عن اليوم:/g, "Your note for the day:"],
+        [/بكرة عندك:/g, "Tomorrow you have:"],
+        [/بكرة: مفيش حاجة مسجلة لحد دلوقتي\./g, "Tomorrow: nothing recorded yet."],
+        [/(\d+) حدث:/g, "$1 event(s):"],
+        [/(\d+) مهمة:/g, "$1 task(s):"],
+        [/(\d+) تذكير:/g, "$1 reminder(s):"],
+        [/\(عاجلة\)/g, "(urgent)"],
+        [/، وغيرهم (\d+)/g, ", and $1 more"],
+        [/(\d+) حدث/g, "$1 event(s)"],
+        [/(\d+) تذكير/g, "$1 reminder(s)"],
+        [/مهام خلصت (\d+)/g, "Tasks done $1"],
+        [/متأخر (\d+)/g, "Overdue $1"]
+      ];
+      var REVERSE_PATTERNS = [
+        [/^Summary — /gm, "ملخص "],
+        [/Today's events \((\d+) of (\d+) done\):/g, "أحداث اليوم ($1 من $2 خلصت):"],
+        [/Today's events: none recorded\./g, "أحداث اليوم: مفيش أحداث مسجلة."],
+        [/Tasks completed today \((\d+)\):/g, "مهام خلصت النهاردة ($1):"],
+        [/Still open from today's tasks \((\d+)\):/g, "لسه مفتوح من مهام النهاردة ($1):"],
+        [/Today's tasks: none recorded for this day\./g, "مهام النهاردة: مفيش مهام مسجلة لليوم ده."],
+        [/Overdue from before \((\d+)\):/g, "متأخر من قبل ($1):"],
+        [/Today's reminders \((\d+) of (\d+) done\):/g, "تذكيرات اليوم ($1 من $2 خلصت):"],
+        [/Your note for the day:/g, "ملاحظتك عن اليوم:"],
+        [/Tomorrow you have:/g, "بكرة عندك:"],
+        [/Tomorrow: nothing recorded yet\./g, "بكرة: مفيش حاجة مسجلة لحد دلوقتي."],
+        [/(\d+) event\(s\):/g, "$1 حدث:"],
+        [/(\d+) task\(s\):/g, "$1 مهمة:"],
+        [/(\d+) reminder\(s\):/g, "$1 تذكير:"],
+        [/\(urgent\)/g, "(عاجلة)"],
+        [/, and (\d+) more/g, "، وغيرهم $1"]
+      ];
+      function translateString(s) {
+        if (!s) return s;
+        var raw = String(s);
+        var trimmed = raw.trim();
+        for (var i = 0; i < PHRASES.length; i++) {
+          if (PHRASES[i][0] === trimmed) {
+            return raw.replace(trimmed, PHRASES[i][1]);
+          }
+        }
+        var out = raw;
+        PATTERNS.forEach(function (p) { out = out.replace(p[0], p[1]); });
+        PHRASES.slice().sort(function (a, b) { return b[0].length - a[0].length; }).forEach(function (p) {
+          if (p[0].length <= 3) return;
+          if (out.indexOf(p[0]) !== -1) out = out.split(p[0]).join(p[1]);
+        });
+        return out;
+      }
+      function reverseTranslateString(s) {
+        if (!s) return s;
+        var out = String(s);
+        REVERSE_PATTERNS.forEach(function (p) { out = out.replace(p[0], p[1]); });
+        return out;
+      }
+      var originalText = new Map();
+      var originalAttrs = new Map();
+      function translateDOM() {
+        if (LANG !== "en") return;
+        var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        var nodes = [];
+        while (walker.nextNode()) nodes.push(walker.currentNode);
+        nodes.forEach(function (node) {
+          var el = node.parentElement;
+          if (!el || !node.nodeValue.trim()) return;
+          if (el.closest(".notes, .summary-text, .user-text, .lang-toggle, script, style")) return;
+          if (el.closest(".title") && !el.closest(".badge")) return;
+          var translated = translateString(node.nodeValue);
+          if (translated !== node.nodeValue) {
+            if (!originalText.has(node)) originalText.set(node, node.nodeValue);
+            node.nodeValue = translated;
+          }
+        });
+        document.querySelectorAll("[placeholder], [aria-label]").forEach(function (el) {
+          if (el.closest(".lang-toggle")) return;
+          ["placeholder", "aria-label"].forEach(function (attr) {
+            var val = el.getAttribute(attr);
+            if (!val) return;
+            var translated = translateString(val);
+            if (translated !== val) {
+              if (!originalAttrs.has(el)) originalAttrs.set(el, {});
+              if (!(attr in originalAttrs.get(el))) originalAttrs.get(el)[attr] = val;
+              el.setAttribute(attr, translated);
+            }
+          });
+        });
+      }
+      function restoreDOM() {
+        originalText.forEach(function (val, node) { if (node.isConnected) node.nodeValue = val; });
+        originalText.clear();
+        originalAttrs.forEach(function (attrs, el) {
+          Object.keys(attrs).forEach(function (attr) { el.setAttribute(attr, attrs[attr]); });
+        });
+        originalAttrs.clear();
+      }
+      function applyLangChrome() {
+        document.documentElement.lang = LANG === "en" ? "en" : "ar";
+        document.documentElement.dir = LANG === "en" ? "ltr" : "rtl";
+        document.title = LANG === "en"
+          ? "Daily Follow-up & Reminders - Computer version"
+          : "متابعة يومية وتذكيرات - نسخة الكمبيوتر";
+        $("notif-btn").addEventListener("click", function () {
+        state.notifOpen = !state.notifOpen;
+        renderAlerts();
+        if (state.notifOpen) $("notif-panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+      $("day-plan-btn").addEventListener("click", downloadDayPlan);
+      document.addEventListener("keydown", function (event) {
+        var tag = (event.target && event.target.tagName) || "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || event.metaKey || event.ctrlKey || event.altKey) return;
+        if (event.key === "/") { event.preventDefault(); $("search").focus(); }
+        else if (event.key === "n" || event.key === "N") { event.preventDefault(); $("quick-title").focus(); }
+        else if (event.key === "t" || event.key === "T") { selectDay(todayKey()); }
+        else if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+          var forward = LANG === "en" ? event.key === "ArrowRight" : event.key === "ArrowLeft";
+          selectDay(addDaysKey(state.selectedDay, forward ? 1 : -1));
+        }
+      });
+
+      document.querySelectorAll(".lang-btn").forEach(function (btn) {
+          var active = btn.getAttribute("data-lang") === LANG;
+          btn.classList.toggle("active", active);
+          btn.setAttribute("aria-pressed", String(active));
+        });
+      }
+      function setLanguage(lang) {
+        if (lang === LANG) return;
+        LANG = lang;
+        try { localStorage.setItem("mina-lang", LANG); } catch (e) {}
+        refreshFormatters();
+        Object.keys(state.summaries).forEach(function (key) {
+          var sum = state.summaries[key];
+          sum.summary = LANG === "en" ? translateString(sum.summary) : reverseTranslateString(sum.summary);
+        });
+        if (LANG === "ar") restoreDOM();
+        applyLangChrome();
+        ["quick-error", "quick-notice", "add-error", "add-notice", "note-notice", "backup-notice", "backup-error"]
+          .forEach(function (id) { setMsg(id, ""); });
+        $("toast").classList.remove("show");
+        renderAll();
+      }
 
       function pad(n) { return String(n).padStart(2, "0"); }
       function dateKey(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
       function keyToDate(key) { return new Date(key + "T12:00:00"); }
       function addDaysKey(key, days) { var d = keyToDate(key); d.setDate(d.getDate() + days); return dateKey(d); }
       function dayDiff(key, today) { return Math.round((keyToDate(key) - keyToDate(today)) / 86400000); }
-      var dayFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-      var dayShortFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { weekday: "short", day: "numeric", month: "short" });
-      var monthFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { month: "long", year: "numeric" });
-      var timeFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { hour: "numeric", minute: "2-digit" });
+      /* date/time formatters are set by refreshFormatters() above */
       function fmtClock(hhmm) {
         var p = hhmm.split(":").map(Number);
         var d = new Date(); d.setHours(p[0] || 0, p[1] || 0, 0, 0);
@@ -461,25 +1102,31 @@
       }
       function dayName(key, today) {
         var diff = dayDiff(key, today);
-        if (diff === 0) return "النهاردة";
-        if (diff === 1) return "بكرة";
-        if (diff === -1) return "امبارح";
+        if (diff === 0) return L("النهاردة", "Today");
+        if (diff === 1) return L("بكرة", "Tomorrow");
+        if (diff === -1) return L("امبارح", "Yesterday");
         return dayShortFmt.format(keyToDate(key));
       }
       function dueLabel(key, today) {
         var diff = dayDiff(key, today);
         var date = dayShortFmt.format(keyToDate(key));
-        if (diff === 0) return "النهاردة · " + date;
-        if (diff === 1) return "بكرة · " + date;
-        if (diff === -1) return "امبارح · " + date;
-        if (diff < 0) return "متأخرة " + Math.abs(diff) + " يوم · " + date;
-        return "بعد " + diff + " يوم · " + date;
+        if (diff === 0) return L("النهاردة", "Today") + " · " + date;
+        if (diff === 1) return L("بكرة", "Tomorrow") + " · " + date;
+        if (diff === -1) return L("امبارح", "Yesterday") + " · " + date;
+        if (diff < 0) return (LANG === "en" ? Math.abs(diff) + " day(s) overdue" : "متأخرة " + Math.abs(diff) + " يوم") + " · " + date;
+        return (LANG === "en" ? "in " + diff + " day(s)" : "بعد " + diff + " يوم") + " · " + date;
       }
       function relativeTime(iso, now) {
         var diffMs = new Date(iso).getTime() - now.getTime();
         var absMin = Math.round(Math.abs(diffMs) / 60000);
         var past = diffMs < 0, amount;
-        if (absMin < 1) return "دلوقتي";
+        if (absMin < 1) return L("دلوقتي", "now");
+        if (LANG === "en") {
+          if (absMin < 60) amount = absMin + " minute(s)";
+          else if (absMin < 1440) amount = Math.round(absMin / 60) + " hour(s)";
+          else amount = Math.round(absMin / 1440) + " day(s)";
+          return past ? amount + " ago" : "in " + amount;
+        }
         if (absMin < 60) amount = absMin === 1 ? "دقيقة" : absMin + " دقيقة";
         else if (absMin < 1440) { var h = Math.round(absMin / 60); amount = h === 1 ? "ساعة" : h === 2 ? "ساعتين" : h + " ساعات"; }
         else { var d = Math.round(absMin / 1440); amount = d === 1 ? "يوم" : d === 2 ? "يومين" : d + " أيام"; }
@@ -501,7 +1148,8 @@
         calOpen: false, kind: "task",
         addDate: dateKey(now), noDate: false,
         editingKey: "", editError: "", confirmDelete: "",
-        search: "", showDone: false, autoSummaryFor: ""
+        search: "", showDone: false, autoSummaryFor: "",
+        notifOpen: false, notifSound: false, notified: {}
       };
       var nextId = 1;
 
@@ -513,7 +1161,8 @@
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             tasks: state.tasks, reminders: state.reminders, events: state.events,
             summaries: state.summaries, notes: state.notes,
-            nextId: nextId, autoSummaryFor: state.autoSummaryFor
+            nextId: nextId, autoSummaryFor: state.autoSummaryFor,
+            notifSound: state.notifSound, notified: state.notified
           }));
           if (saveFailed) {
             saveFailed = false;
@@ -582,6 +1231,8 @@
           });
         }
         state.autoSummaryFor = typeof data.autoSummaryFor === "string" ? data.autoSummaryFor : "";
+        state.notifSound = data.notifSound === true;
+        state.notified = data.notified && typeof data.notified === "object" ? data.notified : {};
         var maxId = 0;
         state.tasks.concat(state.reminders, state.events).forEach(function (x) {
           if (x && Number(x.id) > maxId) maxId = Number(x.id);
@@ -609,14 +1260,14 @@
       var toastTimer = null;
       function toast(msg) {
         var el = $("toast");
-        el.textContent = msg;
+        el.textContent = LANG === "en" ? translateString(msg) : msg;
         el.classList.add("show");
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () { el.classList.remove("show"); }, 4000);
       }
       function setMsg(id, msg) {
         var el = $(id);
-        el.textContent = msg || "";
+        el.textContent = msg && LANG === "en" ? translateString(msg) : (msg || "");
         el.hidden = !msg;
       }
 
@@ -629,24 +1280,42 @@
         var todayEvents = state.events.filter(function (e) { return e.date === today; });
         var remToday = state.reminders.filter(function (r) { return !r.done && reminderDay(r) === today; });
         var stats = [
-          [todayEvents.length, "أحداث النهاردة"],
-          [todayTasks.length, "مهام النهاردة"],
-          [overdue.length, "مهام متأخرة"],
-          [remToday.length, "تذكيرات النهاردة"]
+          [todayEvents.length, "أحداث النهاردة", ICONS.calendar, ""],
+          [todayTasks.length, "مهام النهاردة", ICONS.list, ""],
+          [overdue.length, "مهام متأخرة", ICONS.alert, overdue.length ? " warn" : ""],
+          [remToday.length, "تذكيرات النهاردة", ICONS.bell, ""]
         ];
         $("hero-stats").innerHTML = stats.map(function (s) {
-          return '<div class="stat"><b class="font-hand">' + s[0] + '</b><span>' + s[1] + "</span></div>";
+          return '<div class="stat' + s[3] + '"><span class="stat-icon">' + s[2] + '</span><span><b>' + s[0] +
+            '</b><span class="lbl">' + s[1] + "</span></span></div>";
         }).join("");
+        var kuwaitTime = new Intl.DateTimeFormat(LANG === "en" ? "en-US" : "ar-EG-u-nu-latn", {
+          timeZone: "Asia/Kuwait", hour: "numeric", minute: "2-digit"
+        }).format(now);
+        $("hero-clock").innerHTML = ICONS.clock + "<span>" + kuwaitTime +
+          (LANG === "en" ? " · Kuwait" : " · بتوقيت الكويت") + "</span>";
+        var allToday = todayEvents.length +
+          state.tasks.filter(function (t) { return t.dueDate === today; }).length +
+          state.reminders.filter(function (r) { return reminderDay(r) === today; }).length;
+        var doneToday = todayEvents.filter(function (e) { return e.done; }).length +
+          state.tasks.filter(function (t) { return t.dueDate === today && t.done; }).length +
+          state.reminders.filter(function (r) { return reminderDay(r) === today && r.done; }).length;
+        var pct = allToday ? Math.round(doneToday / allToday * 100) : 0;
+        $("hero-progress").innerHTML =
+          '<div class="row"><span>' + (LANG === "en" ? "Today's progress" : "إنجاز النهاردة") +
+          " · " + doneToday + "/" + allToday + '</span><span class="pct">' + pct + '%</span></div>' +
+          '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%"></div></div>';
+        renderWeek();
 
         var past = state.reminders.filter(function (r) { return !r.done && new Date(r.remindAt) <= now; });
         var next = state.reminders
           .filter(function (r) { return !r.done && new Date(r.remindAt) > now; })
           .sort(function (a, b) { return a.remindAt < b.remindAt ? -1 : 1; })[0];
         $("hero-alert").innerHTML = past.length
-          ? '<p class="hero-alert">عندك ' + past.length + " تذكير فات وقته ولسه ما خلّصتوش.</p>"
+          ? '<p class="hero-alert">' + ICONS.alert + "<span>عندك " + past.length + " تذكير فات وقته ولسه ما خلّصتوش.</span></p>"
           : "";
         $("hero-next").innerHTML = (!past.length && next)
-          ? '<p class="hero-line">' + ICONS.bell + "<span>أقرب تذكير: <strong>" + esc(next.title) + "</strong> · " +
+          ? '<p class="hero-line">' + ICONS.bell + "<span>أقرب تذكير: <strong class=\"user-text\">" + esc(next.title) + "</strong> · " +
             relativeTime(next.remindAt, now) + " (" + dayShortFmt.format(new Date(next.remindAt)) + " · " +
             timeFmt.format(new Date(next.remindAt)) + ")</span></p>"
           : "";
@@ -655,6 +1324,32 @@
             ? "ملخص النهاردة جاهز، هتلاقيه تحت في تفاصيل اليوم."
             : "ملخص اليوم بيتجهز الساعة 3 العصر وبيتحفظ هنا، وتقدر تعمله بنفسك في أي وقت.") +
           "</span>";
+      }
+
+      function renderWeek() {
+        var today = todayKey();
+        var sel = keyToDate(state.selectedDay);
+        var start = new Date(sel); start.setDate(sel.getDate() - sel.getDay());
+        var names = LANG === "en"
+          ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+          : ["أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"];
+        var html = "";
+        for (var i = 0; i < 7; i++) {
+          var d = new Date(start); d.setDate(start.getDate() + i);
+          var key = dateKey(d);
+          var count = state.events.filter(function (e) { return e.date === key; }).length +
+            openTasks().filter(function (t) { return t.dueDate === key; }).length +
+            state.reminders.filter(function (r) { return !r.done && reminderDay(r) === key; }).length;
+          var label = dayFmt.format(d) + (count
+            ? (LANG === "en" ? " · " + count + " item(s)" : " · " + count + " حاجة") : "");
+          html += '<button type="button" class="week-day' + (key === today ? " today" : "") +
+            (key === state.selectedDay ? " selected" : "") +
+            '" data-action="select-day" data-key="' + key + '" aria-label="' + esc(label) +
+            '" aria-pressed="' + (key === state.selectedDay) + '">' +
+            '<span class="wd">' + names[i] + '</span><span class="wn">' + d.getDate() + "</span>" +
+            '<span class="wc">' + (count || "") + "</span></button>";
+        }
+        $("week-strip").innerHTML = html;
       }
 
       /* ---------- calendar ---------- */
@@ -682,7 +1377,7 @@
         var first = new Date(state.viewYear, state.viewMonth, 1);
         $("month-title").textContent = monthFmt.format(first);
         var start = new Date(state.viewYear, state.viewMonth, 1 - first.getDay());
-        var html = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"]
+        var html = (LANG === "en" ? ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] : ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"])
           .map(function (d) { return '<div class="dow">' + d + "</div>"; }).join("");
         for (var i = 0; i < 42; i++) {
           var d = new Date(start); d.setDate(start.getDate() + i);
@@ -845,7 +1540,7 @@
           remindersTotal: dayRems.length
         };
         var lines = [];
-        var nameFmt = new Intl.DateTimeFormat("ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long" });
+        var nameFmt = new Intl.DateTimeFormat(LANG === "en" ? "en-GB" : "ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long" });
         lines.push("ملخص " + nameFmt.format(keyToDate(date)));
         if (dayEvents.length) {
           lines.push("أحداث اليوم (" + stats.eventsDone + " من " + stats.events + " خلصت): " +
@@ -869,7 +1564,7 @@
         if (tomTasks.length) tomParts.push(tomTasks.length + " مهمة: " + listTitles(tomTasks.map(function (t) { return t.title; }), 4));
         if (tomRems.length) tomParts.push(tomRems.length + " تذكير: " + listTitles(tomRems.map(function (r) { return r.title; }), 4));
         lines.push(tomParts.length ? "بكرة عندك: " + tomParts.join(" · ") : "بكرة: مفيش حاجة مسجلة لحد دلوقتي.");
-        state.summaries[date] = { summary: lines.join("\n"), stats: stats, generatedAt: new Date().toISOString() };
+        state.summaries[date] = { summary: LANG === "en" ? translateString(lines.join("\n")) : lines.join("\n"), stats: stats, generatedAt: new Date().toISOString() };
       }
 
       function renderSummary() {
@@ -907,6 +1602,12 @@
       function renderDay() {
         var today = todayKey(), sel = state.selectedDay;
         $("day-title").textContent = dayName(sel, today) + " · " + dayFmt.format(keyToDate(sel));
+        var subTasks = state.tasks.filter(function (t) { return t.dueDate === sel; }).length;
+        var subEvents = state.events.filter(function (e) { return e.date === sel; }).length;
+        var subRems = state.reminders.filter(function (r) { return reminderDay(r) === sel; }).length;
+        $("day-sub").textContent = LANG === "en"
+          ? subTasks + " task(s) · " + subEvents + " event(s) · " + subRems + " reminder(s)"
+          : subTasks + " مهمة · " + subEvents + " حدث · " + subRems + " تذكير";
         var dayTasks = sortTasks(state.tasks.filter(function (t) { return t.dueDate === sel; }));
         var dayEvents = state.events.filter(function (e) { return e.date === sel; })
           .sort(function (a, b) { return (a.startTime || "") < (b.startTime || "") ? -1 : (a.startTime || "") > (b.startTime || "") ? 1 : a.id - b.id; });
@@ -1049,14 +1750,265 @@
             : "");
       }
 
+      /* ---------- notification center & morning brief ---------- */
+      function L(ar, en) { return LANG === "en" ? en : ar; }
+      function alertItems() {
+        var today = todayKey();
+        var items = [];
+        state.reminders.filter(function (r) { return !r.done && new Date(r.remindAt) <= now; })
+          .sort(function (a, b) { return a.remindAt < b.remindAt ? -1 : 1; })
+          .forEach(function (r) {
+            items.push({ kind: "danger", icon: ICONS.bell, day: reminderDay(r),
+              text: L("تذكير فات وقته: ", "Past-due reminder: "), title: r.title,
+              when: relativeTime(r.remindAt, now) });
+          });
+        sortTasks(openTasks().filter(function (t) { return t.dueDate && t.dueDate < today; }))
+          .forEach(function (t) {
+            items.push({ kind: "warn", icon: ICONS.alert, day: t.dueDate,
+              text: L("مهمة متأخرة: ", "Overdue task: "), title: t.title,
+              when: dueLabel(t.dueDate, today) });
+          });
+        state.reminders.filter(function (r) {
+          var diff = new Date(r.remindAt) - now;
+          return !r.done && diff > 0 && diff <= 3600000;
+        }).sort(function (a, b) { return a.remindAt < b.remindAt ? -1 : 1; })
+          .forEach(function (r) {
+            items.push({ kind: "", icon: ICONS.clock, day: reminderDay(r),
+              text: L("تذكير قرب: ", "Reminder coming up: "), title: r.title,
+              when: relativeTime(r.remindAt, now) });
+          });
+        return items;
+      }
+      function notifPermission() {
+        if (!("Notification" in window)) return "unsupported";
+        return Notification.permission;
+      }
+      function renderAlerts() {
+        var items = alertItems();
+        var badge = $("notif-badge");
+        badge.hidden = !items.length;
+        badge.textContent = items.length;
+        $("notif-btn").setAttribute("aria-expanded", String(state.notifOpen));
+        var panel = $("notif-panel");
+        panel.hidden = !state.notifOpen;
+        if (!state.notifOpen) return;
+        var perm = notifPermission();
+        var status = perm === "granted"
+          ? L("إشعارات المتصفح مفعّلة، وهتوصلك وانت فاتح الصفحة دي.", "Browser notifications are on and will reach you while this page is open.")
+          : perm === "denied"
+            ? L("إشعارات المتصفح محظورة من إعدادات المتصفح، بس التنبيهات هتفضل ظاهرة هنا جوة الصفحة.", "Browser notifications are blocked in the browser settings, but alerts will still show here inside the page.")
+            : perm === "unsupported"
+              ? L("المتصفح ده مش بيدعم إشعارات، بس التنبيهات هتظهر هنا جوة الصفحة.", "This browser does not support notifications, but alerts will show here inside the page.")
+              : L("فعّل إشعارات المتصفح عشان توصلك تنبيهات التذكيرات وانت فاتح الصفحة، واللي يفوت بيتحفظ هنا.", "Turn on browser notifications to get reminder alerts while this page is open; anything missed stays listed here.");
+        panel.innerHTML =
+          '<div class="notif-head"><div class="section-head"><span class="section-icon">' + ICONS.bell + "</span>" +
+          '<h2 class="font-hand">' + L("الإشعارات", "Notifications") + "</h2></div>" +
+          '<div class="notif-actions">' +
+          (perm === "default" ? '<button type="button" class="accent-btn" style="margin-top:0" data-action="notif-enable">' +
+            L("فعّل إشعارات المتصفح", "Enable browser notifications") + "</button>" : "") +
+          '<button type="button" class="small-btn" data-action="notif-test">' + L("جرّب إشعار", "Test notification") + "</button>" +
+          '<button type="button" class="chip' + (state.notifSound ? " active" : "") + '" data-action="notif-sound" aria-pressed="' + state.notifSound + '">' +
+          L("صوت التنبيه: ", "Alert sound: ") + (state.notifSound ? L("شغال", "On") : L("مقفول", "Off")) + "</button>" +
+          "</div></div>" +
+          '<p class="notif-status">' + status + "</p>" +
+          (items.length
+            ? '<div class="alert-list">' + items.map(function (a) {
+                return '<button type="button" class="alert-row ' + a.kind + '" data-action="alert-go" data-key="' + a.day + '">' +
+                  '<span class="a-icon">' + a.icon + "</span><span>" + a.text +
+                  '<span class="user-text">' + esc(a.title) + '</span></span><span class="a-when">' + a.when + "</span></button>";
+              }).join("") + "</div>"
+            : '<p class="alert-empty">' + L("مفيش تنبيهات دلوقتي، كله تمام.", "No alerts right now — all clear.") + "</p>");
+      }
+      function beep() {
+        try {
+          var Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          var ctx = beep.ctx || (beep.ctx = new Ctx());
+          if (ctx.state === "suspended") ctx.resume();
+          [880, 1174].forEach(function (freq, i) {
+            var osc = ctx.createOscillator(), gain = ctx.createGain();
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.12, ctx.currentTime + i * 0.18);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.18 + 0.16);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + i * 0.18);
+            osc.stop(ctx.currentTime + i * 0.18 + 0.17);
+          });
+        } catch (e) { /* sound is optional */ }
+      }
+      function fireNotification(title, body) {
+        if (notifPermission() === "granted") {
+          try { new Notification(title, { body: body }); } catch (e) { /* in-page toast still shows */ }
+        }
+        if (state.notifSound) beep();
+      }
+      function enableNotifications() {
+        if (!("Notification" in window)) {
+          toast(L("المتصفح ده مش بيدعم إشعارات", "This browser does not support notifications"));
+          return;
+        }
+        Notification.requestPermission().then(function (perm) {
+          renderAll();
+          if (perm === "granted") {
+            fireNotification(L("الإشعارات اشتغلت", "Notifications are on"),
+              L("هنبّهك هنا قبل التذكير بـ15 دقيقة ولما ييجي وقته، وانت فاتح الصفحة.", "We will alert you 15 minutes before a reminder and when it is due, while this page is open."));
+            toast(L("إشعارات المتصفح اتفعّلت ✓", "Browser notifications enabled ✓"));
+          } else {
+            toast(L("الإشعارات ما اتفعّلتش، التنبيهات هتظهر جوة الصفحة", "Notifications were not enabled; alerts will show inside the page"));
+          }
+        });
+      }
+      function testNotification() {
+        if (notifPermission() === "granted") {
+          fireNotification(L("إشعار تجريبي", "Test notification"),
+            L("كده هتوصلك تنبيهات التذكيرات وانت فاتح الصفحة.", "This is how reminder alerts will reach you while this page is open."));
+          toast(L("بعتنا إشعار تجريبي", "Test notification sent"));
+        } else {
+          if (state.notifSound) beep();
+          toast(L("ده شكل التنبيه جوة الصفحة، فعّل إشعارات المتصفح عشان توصلك براها كمان", "This is the in-page alert; enable browser notifications to also get them outside the page"));
+        }
+      }
+      function checkNotifications() {
+        var changed = false;
+        state.reminders.filter(function (r) { return !r.done; }).forEach(function (r) {
+          var diff = new Date(r.remindAt) - now;
+          var soonKey = "soon:" + r.id + ":" + r.remindAt;
+          var dueKey = "due:" + r.id + ":" + r.remindAt;
+          if (diff > 0 && diff <= 15 * 60000 && !state.notified[soonKey]) {
+            state.notified[soonKey] = true; changed = true;
+            fireNotification(L("تذكير بعد 15 دقيقة", "Reminder in 15 minutes"), r.title);
+            toast(L("تذكير قرب: ", "Reminder coming up: ") + r.title);
+          }
+          if (diff <= 0 && diff >= -3600000 && !state.notified[dueKey]) {
+            state.notified[dueKey] = true; changed = true;
+            fireNotification(L("وقت التذكير", "Reminder due"), r.title);
+            toast(L("وقت التذكير: ", "Reminder due: ") + r.title);
+          }
+        });
+        if (changed) saveState();
+      }
+      function renderBrief() {
+        var today = todayKey();
+        var hour = kuwaitHour();
+        var greeting = hour < 12
+          ? L("صباح الخير يا مهندس مينا", "Good morning, Eng. Mina")
+          : L("مساء الخير يا مهندس مينا", "Good evening, Eng. Mina");
+        var todayTasks = sortTasks(state.tasks.filter(function (t) { return t.dueDate === today; }));
+        var openToday = todayTasks.filter(function (t) { return !t.done; });
+        var todayEvents = state.events.filter(function (e) { return e.date === today; });
+        var todayRems = state.reminders.filter(function (r) { return reminderDay(r) === today; });
+        var overdue = sortTasks(openTasks().filter(function (t) { return t.dueDate && t.dueDate < today; }));
+        var pastRems = state.reminders.filter(function (r) { return !r.done && new Date(r.remindAt) <= now; });
+        var nextRem = state.reminders.filter(function (r) { return !r.done && new Date(r.remindAt) > now; })
+          .sort(function (a, b) { return a.remindAt < b.remindAt ? -1 : 1; })[0];
+        var sub = L("بداية اليوم · النهاردة عندك ", "Start of the day · Today you have ") +
+          openToday.length + L(" مهمة مفتوحة و", " open task(s), ") +
+          todayEvents.length + L(" حدث و", " event(s) and ") +
+          todayRems.filter(function (r) { return !r.done; }).length + L(" تذكير.", " reminder(s).");
+
+        var focus = openToday.filter(function (t) { return t.priority === "urgent"; })[0] ||
+          overdue.filter(function (t) { return t.priority === "urgent"; })[0] ||
+          openToday[0] || overdue[0];
+        var focusHtml = focus
+          ? '<p class="brief-focus user-text">' + esc(focus.title) + "</p>" +
+            '<p class="brief-note">' + (focus.dueDate && focus.dueDate < today
+              ? L("دي متأخرة من قبل، خلّصها الأول.", "This one is overdue — clear it first.")
+              : focus.priority === "urgent"
+                ? L("دي أهم مهمة عاجلة النهاردة.", "This is today's most urgent task.")
+                : L("ابدأ بيها وعلّم عليها «تمت» لما تخلص.", "Start with it and mark it done when finished.")) + "</p>"
+          : '<p class="brief-empty">' + L("مفيش مهام مفتوحة النهاردة. ضيف أول مهمة وابدأ يومك.", "No open tasks today. Add your first task and start your day.") + "</p>";
+
+        var timed = todayEvents.filter(function (e) { return e.startTime; }).map(function (e) {
+            return { time: e.startTime, title: e.title, done: e.done };
+          }).concat(todayRems.map(function (r) {
+            var d = new Date(r.remindAt);
+            return { time: pad(d.getHours()) + ":" + pad(d.getMinutes()), title: r.title, done: r.done };
+          })).sort(function (a, b) { return a.time < b.time ? -1 : 1; });
+        var agendaHtml = timed.length
+          ? '<ul class="brief-list">' + timed.slice(0, 6).map(function (x) {
+              return '<li><span class="b-time">' + fmtClock(x.time) + '</span><span class="user-text' +
+                (x.done ? " done" : "") + '">' + esc(x.title) + "</span></li>";
+            }).join("") + "</ul>"
+          : '<p class="brief-empty">' + L("مفيش أحداث أو تذكيرات بوقت النهاردة.", "No timed events or reminders today.") + "</p>";
+
+        var attention = [];
+        if (overdue.length) attention.push(L("عندك ", "You have ") + overdue.length + L(" مهمة متأخرة من قبل.", " overdue task(s) from before."));
+        if (pastRems.length) attention.push(L("عندك ", "You have ") + pastRems.length + L(" تذكير فات وقته.", " past-due reminder(s)."));
+        if (nextRem) attention.push(L("أقرب تذكير ", "Next reminder ") + relativeTime(nextRem.remindAt, now) + ": " + nextRem.title);
+        attention.push(state.summaries[today]
+          ? L("ملخص النهاردة جاهز تحت في تفاصيل اليوم.", "Today's summary is ready below in the day details.")
+          : L("ملخص اليوم هيتجهز الساعة 3 العصر.", "The day summary will be prepared at 3 PM."));
+        var attentionHtml = '<ul class="brief-list">' + attention.map(function (line) {
+          return '<li><span class="user-text">' + esc(line) + "</span></li>";
+        }).join("") + "</ul>";
+
+        $("brief").innerHTML =
+          '<div class="brief-head"><h2 class="font-hand">' + greeting + '</h2><p class="brief-sub">' + sub + "</p></div>" +
+          '<div class="brief-grid">' +
+          '<div class="brief-col"><h3>' + ICONS.target + L("أهم حاجة تبدأ بيها", "Start with this") + "</h3>" + focusHtml + "</div>" +
+          '<div class="brief-col"><h3>' + ICONS.clock + L("جدول النهاردة", "Today's schedule") + "</h3>" + agendaHtml + "</div>" +
+          '<div class="brief-col"><h3>' + ICONS.bell + L("محتاج انتباهك", "Needs your attention") + "</h3>" + attentionHtml + "</div>" +
+          "</div>" +
+          '<div class="brief-actions">' +
+          '<button type="button" class="accent-btn" data-action="brief-add">' + L("ضيف مهمة النهاردة", "Add a task for today") + "</button>" +
+          '<button type="button" class="small-btn" data-action="brief-today">' + L("افتح تفاصيل النهاردة", "Open today's details") + "</button>" +
+          '<button type="button" class="small-btn" data-action="brief-summary">' + L("اعمل ملخص اليوم", "Generate day summary") + "</button>" +
+          '<span class="kbd-hint">' + L("اختصارات: ", "Shortcuts: ") +
+          "<kbd>N</kbd> " + L("مهمة جديدة", "new task") + " · <kbd>/</kbd> " + L("بحث", "search") +
+          " · <kbd>T</kbd> " + L("النهاردة", "today") + "</span></div>";
+      }
+      function downloadDayPlan() {
+        var sel = state.selectedDay, today = todayKey();
+        var lines = [];
+        lines.push(L("خطة ", "Plan for ") + dayFmt.format(keyToDate(sel)));
+        lines.push("");
+        var tasks = sortTasks(state.tasks.filter(function (t) { return t.dueDate === sel; }));
+        lines.push(L("المهام:", "Tasks:"));
+        if (tasks.length) tasks.forEach(function (t) {
+          lines.push((t.done ? "[x] " : "[ ] ") + t.title +
+            (t.priority === "urgent" ? L(" (عاجلة)", " (urgent)") : "") +
+            (t.notes ? " — " + t.notes : ""));
+        }); else lines.push(L("مفيش مهام.", "No tasks."));
+        lines.push("");
+        var events = state.events.filter(function (e) { return e.date === sel; })
+          .sort(function (a, b) { return (a.startTime || "") < (b.startTime || "") ? -1 : 1; });
+        lines.push(L("الأحداث:", "Events:"));
+        if (events.length) events.forEach(function (e) {
+          lines.push("- " + (e.startTime ? fmtClock(e.startTime) + " " : "") + e.title +
+            " (" + CATEGORIES[e.category].label + ")" + (e.notes ? " — " + e.notes : ""));
+        }); else lines.push(L("مفيش أحداث.", "No events."));
+        lines.push("");
+        var rems = state.reminders.filter(function (r) { return reminderDay(r) === sel; });
+        lines.push(L("التذكيرات:", "Reminders:"));
+        if (rems.length) rems.forEach(function (r) {
+          lines.push("- " + timeFmt.format(new Date(r.remindAt)) + " " + r.title +
+            (r.done ? L(" (خلص)", " (done)") : "") + (r.notes ? " — " + r.notes : ""));
+        }); else lines.push(L("مفيش تذكيرات.", "No reminders."));
+        if (state.notes[sel]) { lines.push(""); lines.push(L("ملاحظة اليوم: ", "Day note: ") + state.notes[sel]); }
+        if (state.summaries[sel]) { lines.push(""); lines.push(state.summaries[sel].summary); }
+        var blob = new Blob(["\ufeff" + lines.join("\n")], { type: "text/plain;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = (LANG === "en" ? "day-plan-" : "خطة-اليوم-") + sel + ".txt";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+        toast(L("نزّلت خطة اليوم", "Day plan downloaded"));
+      }
+
+
       function renderAll() {
         renderHero();
+        renderAlerts();
+        renderBrief();
         renderCalendar();
         renderDay();
         renderAddForm();
         renderSearch();
         renderDone();
         saveState();
+        translateDOM();
       }
 
       function selectDay(key) {
@@ -1170,6 +2122,30 @@
           if (state.editingKey === key) state.editingKey = "";
           toast(fd.type === "task" ? "اتحذفت المهمة" : fd.type === "reminder" ? "اتحذف التذكير" : "اتحذف الحدث");
           renderAll();
+        } else if (action === "alert-go") {
+          state.notifOpen = false;
+          selectDay(key);
+          document.querySelector(".day-card").scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (action === "notif-enable") {
+          enableNotifications();
+        } else if (action === "notif-test") {
+          testNotification();
+        } else if (action === "notif-sound") {
+          state.notifSound = !state.notifSound;
+          if (state.notifSound) beep();
+          renderAll();
+        } else if (action === "brief-add") {
+          selectDay(today);
+          $("quick-title").focus();
+          document.querySelector(".day-card").scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (action === "brief-summary") {
+          generateSummary(today);
+          selectDay(today);
+          toast("ملخص اليوم جاهز تحت");
+          document.querySelector(".day-card").scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (action === "brief-today") {
+          selectDay(today);
+          document.querySelector(".day-card").scrollIntoView({ behavior: "smooth", block: "start" });
         }
       });
 
@@ -1329,6 +2305,7 @@
       setInterval(function () {
         now = new Date();
         maybeAutoSummary();
+        checkNotifications();
         if (!state.editingKey && document.activeElement !== $("day-note")) renderAll();
         else renderHero();
       }, 60000);
@@ -1340,12 +2317,13 @@
           app: "mina-daily-calendar", version: 1, savedAt: new Date().toISOString(),
           tasks: state.tasks, reminders: state.reminders, events: state.events,
           summaries: state.summaries, notes: state.notes,
-          nextId: nextId, autoSummaryFor: state.autoSummaryFor
+          nextId: nextId, autoSummaryFor: state.autoSummaryFor,
+          notifSound: state.notifSound, notified: state.notified
         }, null, 2);
         var blob = new Blob([payload], { type: "application/json" });
         var a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = "متابعة-يومية-نسخة-احتياطية-" + todayKey() + ".json";
+        a.download = (LANG === "en" ? "daily-followup-backup-" : "متابعة-يومية-نسخة-احتياطية-") + todayKey() + ".json";
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -1381,7 +2359,12 @@
         reader.readAsText(file);
       });
 
+      document.querySelectorAll(".lang-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () { setLanguage(btn.getAttribute("data-lang")); });
+      });
+
       /* ---------- init ---------- */
+      applyLangChrome();
       $("cal-icon").innerHTML = ICONS.calendar;
       $("cal-chev").innerHTML = ICONS.chevDown;
       $("prev-month-btn").innerHTML = ICONS.chevRight;
@@ -1390,6 +2373,7 @@
       $("add-date").value = state.addDate;
       renderAll();
       maybeAutoSummary();
+      checkNotifications();
     </script>
   </body>
 </html>
