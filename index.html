@@ -537,6 +537,19 @@
 
       .done-section { margin-top: 1.25rem; }
       .done-section .card { margin-top: .7rem; }
+      .upload-box {
+        margin-top: 1rem; display: flex; flex-direction: column;
+        align-items: flex-start; gap: .45rem;
+      }
+      .upload-btn {
+        display: inline-flex; align-items: center; gap: .5rem;
+        text-decoration: none;
+      }
+      .upload-hint { margin: 0; color: var(--dim); font-weight: 600; font-size: .92rem; }
+      @media (max-width: 640px) {
+        .upload-box { align-items: stretch; }
+        .upload-btn { justify-content: center; }
+      }
       .footer-tools { margin-top: 1rem; }
       .footer-tools .row { display: flex; flex-wrap: wrap; gap: .5rem; }
       .footer-tools .save-note { margin: .6rem 0 0; font-size: .82rem; color: var(--dim); font-weight: 600; }
@@ -571,7 +584,7 @@
       @media print {
         body { background: #fff; }
         .hero { box-shadow: none; }
-        .add-box, .search-wrap, .footer-tools, .cal-card, .notif-panel, .sticky-form,
+        .add-box, .search-wrap, .upload-box, .footer-tools, .cal-card, .notif-panel, .sticky-form,
         #toast, .item .actions, .day-note .accent-btn, .done-section, .summary-foot { display: none !important; }
         .sticky-note { transform: none; box-shadow: none; border: 1px solid #d8c95a; }
         .card { box-shadow: none; break-inside: avoid; }
@@ -617,6 +630,10 @@
       <p class="search-hint">كل شغلك محفوظ هنا. دور برقم العقد وهتلاقي سجله كله: اللي تم واللي لسه، من أي شهر فات.</p>
       <section class="card" id="search-results" aria-label="نتائج البحث" style="margin-top:.75rem" hidden></section>
 
+      <section class="card upload-box" aria-label="ارفع ملف DWF">
+        <a class="primary-btn upload-btn" href="https://github.com/minaalghanim20/Mina-files/upload/main" target="_blank" rel="noopener noreferrer"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>ارفع ملف DWF</a>
+        <p class="upload-hint">اختار الملف وبعدين دوس Commit changes</p>
+      </section>
 
       <div class="layout">
         <div class="side-col">
@@ -766,6 +783,8 @@
       refreshFormatters();
 
       var PHRASES = [
+        ["ارفع ملف DWF", "Upload a DWF file"],
+        ["اختار الملف وبعدين دوس Commit changes", "Choose the file, then click Commit changes"],
         ["اللي تكتبه بيتحفظ تلقائيًا على الجهاز ده، فتقفل وتفتح تلاقيه زي ما هو.", "Everything you write is saved automatically on this device, so it is right here when you come back."],
         ["المتصفح منع الحفظ على الجهاز ده، فاللي تكتبه ممكن يضيع لو قفلت الصفحة. نزّل نسخة احتياطية من تحت قبل ما تقفل.", "The browser blocked saving on this device, so what you write may be lost if you close the page. Download a backup below before closing."],
         ["افتح الـcalendar واختار اليوم", "Open the calendar and choose a day"],
