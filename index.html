@@ -160,16 +160,83 @@
 
       /* ---------- layout & cards ---------- */
       .layout { margin-top: 1rem; display: grid; gap: 1rem; align-items: start; }
+      .side-col { display: grid; gap: 1rem; align-content: start; min-width: 0; }
+      @media (max-width: 1023px) { .side-col { order: -1; } }
       @media (min-width: 1024px) {
         .layout { grid-template-columns: minmax(0,1fr) 340px; }
         .day-card { grid-column: 1; grid-row: 1; }
-        .cal-card { grid-column: 2; grid-row: 1; position: sticky; top: 1rem; }
+        .side-col { grid-column: 2; grid-row: 1; position: sticky; top: 1rem; }
         .offset { margin-right: 356px; }
         [dir="ltr"] .layout { grid-template-columns: 340px minmax(0,1fr); }
-        [dir="ltr"] .cal-card { grid-column: 1; }
+        [dir="ltr"] .side-col { grid-column: 1; }
         [dir="ltr"] .day-card { grid-column: 2; }
         [dir="ltr"] .offset { margin-right: 0; margin-left: 356px; }
       }
+
+      /* ---------- sticky note: today's reminders, pinned on the side ---------- */
+      .sticky-note {
+        position: relative;
+        border-radius: .35rem .35rem 1.1rem .35rem;
+        background:
+          repeating-linear-gradient(to bottom, transparent 0, transparent 2.55rem, rgba(120,90,0,.13) 2.55rem, rgba(120,90,0,.13) calc(2.55rem + 1px)),
+          linear-gradient(165deg, #fff6b7 0%, #ffec8a 55%, #ffe36e 100%);
+        color: #3d3205;
+        padding: 1.35rem 1.05rem 1rem;
+        transform: rotate(-1.1deg);
+        box-shadow: 0 10px 22px rgba(90,70,0,.22), 0 2px 5px rgba(90,70,0,.18);
+      }
+      .sticky-pin {
+        position: absolute; top: .55rem; inset-inline-start: 50%; transform: translateX(50%);
+        width: 1.15rem; height: 1.15rem; border-radius: 999px;
+        background: radial-gradient(circle at 35% 30%, #ff8a80 0%, #e53935 55%, #b71c1c 100%);
+        box-shadow: 0 3px 5px rgba(0,0,0,.35), inset 0 -2px 3px rgba(0,0,0,.25);
+      }
+      [dir="ltr"] .sticky-pin { transform: translateX(-50%); }
+      .sticky-head {
+        display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+        gap: .15rem .8rem; margin-bottom: .35rem;
+      }
+      .sticky-head h2 { margin: 0; font-size: 1.22rem; font-weight: 800; line-height: 1.4; color: #3d3205; }
+      .sticky-head .sticky-date { font-size: .84rem; font-weight: 700; color: #7a6410; font-variant-numeric: tabular-nums; }
+      .sticky-empty { margin: .35rem 0 .15rem; font-weight: 600; color: #6b5608; line-height: 1.6; }
+      .sticky-list { list-style: none; margin: 0; padding: 0; }
+      .sticky-row {
+        display: flex; align-items: center; gap: .55rem;
+        min-height: 2.55rem; padding: .28rem 0;
+      }
+      .sticky-check {
+        flex-shrink: 0; width: 1.9rem; height: 1.9rem; border-radius: .45rem;
+        border: 2px solid #a8891c; background: rgba(255,255,255,.45); color: #2e7d32;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.05rem; font-weight: 900; line-height: 1; padding: 0;
+      }
+      .sticky-check:hover { background: rgba(255,255,255,.85); border-color: #2e7d32; }
+      .sticky-row.done .sticky-check { background: #2e7d32; border-color: #2e7d32; color: #fff; }
+      .sticky-time {
+        flex-shrink: 0; font-weight: 800; font-size: .9rem; color: #7a5c00;
+        font-variant-numeric: tabular-nums; white-space: nowrap;
+      }
+      .sticky-title { flex: 1 1 auto; min-width: 0; font-weight: 700; line-height: 1.45; overflow-wrap: break-word; }
+      .sticky-row.done .sticky-title { color: #8a7a3a; text-decoration: line-through; }
+      .sticky-row.done .sticky-time { color: #a08c46; }
+      .sticky-late {
+        flex-shrink: 0; border-radius: 999px; background: #c62828; color: #fff;
+        padding: .05rem .55rem; font-size: .72rem; font-weight: 800; white-space: nowrap;
+      }
+      .sticky-more { margin: .3rem 0 0; font-size: .85rem; font-weight: 700; color: #7a6410; }
+      .sticky-form { margin-top: .55rem; display: flex; gap: .45rem; align-items: stretch; }
+      .sticky-form input {
+        flex: 1 1 auto; min-width: 0; border: 0; border-bottom: 2px dashed #a8891c;
+        background: transparent; color: #3d3205; font: inherit; font-size: .98rem;
+        padding: .45rem .15rem; min-height: 2.5rem; outline: none; border-radius: 0;
+      }
+      .sticky-form input::placeholder { color: #8a741f; opacity: 1; }
+      .sticky-form input:focus { border-bottom-color: #3d3205; }
+      .sticky-add {
+        flex-shrink: 0; border: 0; border-radius: .55rem; background: #3d3205; color: #fff6b7;
+        padding: .4rem .95rem; font-weight: 800; min-height: 2.5rem;
+      }
+      .sticky-add:hover { background: #57470a; }
       .card {
         border-radius: 1rem; border: 1px solid var(--border);
         background: var(--surface); padding: clamp(.9rem, 2vw, 1.15rem);
@@ -283,7 +350,37 @@
         background: var(--surface-2); padding: .85rem;
       }
       .add-box .input { background: var(--surface); }
-      .add-box #add-title { margin-top: .7rem; font-size: 1.02rem; min-height: 2.8rem; }
+      .quick-label { font-size: 1rem; font-weight: 800; margin-bottom: .45rem; }
+      .quick-row { display: flex; gap: .5rem; align-items: stretch; }
+      .add-box #add-title {
+        flex: 1 1 auto; min-width: 0; font-size: 1.05rem; min-height: 3.1rem;
+        border-radius: .8rem; padding-inline: .95rem;
+      }
+      .send-btn {
+        flex-shrink: 0; display: inline-flex; align-items: center; gap: .45rem;
+        border-radius: .8rem; padding-inline: 1.25rem; min-height: 3.1rem;
+      }
+      [dir="rtl"] .send-btn svg { transform: scaleX(-1); }
+      .quick-hint { margin: .5rem 0 0; font-size: .87rem; color: var(--dim); font-weight: 600; line-height: 1.6; }
+      .quick-preview { margin-top: .65rem; }
+      .qp-chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+      .qp-chip {
+        display: inline-flex; align-items: center; gap: .35rem;
+        border-radius: 999px; background: var(--accent-soft); color: var(--accent-deep);
+        padding: .22rem .75rem; font-size: .86rem; font-weight: 800;
+        font-variant-numeric: tabular-nums;
+      }
+      @media (prefers-color-scheme: dark) { .qp-chip { color: var(--accent); } }
+      .qp-chip.warn { background: var(--warn-bg); color: var(--warn); }
+      .qp-chip.urgent { background: var(--danger-bg); color: var(--danger); }
+      .qp-title { margin: .45rem 0 0; font-size: .95rem; font-weight: 600; color: var(--dim); }
+      .qp-title .user-text { color: var(--text); font-weight: 800; }
+      .qp-auto {
+        border: 0; background: none; padding: .15rem .3rem; min-height: 2rem;
+        font-size: .87rem; font-weight: 800; color: var(--accent);
+      }
+      .qp-auto:hover { text-decoration: underline; }
+      #add-more .tabs { margin-top: .55rem; }
       .add-row { margin-top: .65rem; display: flex; flex-wrap: wrap; align-items: flex-end; gap: .55rem; }
       .add-row .field { flex: 1 1 10rem; min-width: 0; }
       .add-row .field.time { flex: 0 1 8.5rem; }
@@ -320,6 +417,37 @@
         background: var(--accent-soft); color: var(--accent); font-weight: 800; line-height: 1;
       }
       .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      .search-hint { margin: .45rem .2rem 0; font-size: .86rem; font-weight: 600; color: var(--dim); }
+      .hist-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem .9rem; }
+      .hist-head .hist-count { font-weight: 700; color: var(--dim); font-size: .92rem; font-variant-numeric: tabular-nums; }
+      ul.hist { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; gap: .45rem; }
+      .hist-row {
+        display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .7rem;
+        border: 1px solid var(--border); border-radius: .75rem; background: var(--surface);
+        padding: .6rem .8rem;
+      }
+      .hist-row:hover { border-color: var(--accent); }
+      .hist-check {
+        flex-shrink: 0; width: 1.95rem; height: 1.95rem; border-radius: .5rem;
+        border: 2px solid var(--border); background: var(--surface-2); color: var(--ok);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 1.05rem; font-weight: 900; line-height: 1; padding: 0;
+      }
+      .hist-check:hover { border-color: var(--ok); }
+      .hist-row.done .hist-check { background: var(--ok); border-color: var(--ok); color: #fff; }
+      .hist-body { flex: 1 1 14rem; min-width: 0; }
+      .hist-title { margin: 0; font-weight: 700; line-height: 1.45; overflow-wrap: break-word; }
+      .hist-row.done .hist-title { color: var(--dim); }
+      .hist-when { margin: .12rem 0 0; font-size: .84rem; font-weight: 600; color: var(--dim); font-variant-numeric: tabular-nums; }
+      .hist-chip {
+        flex-shrink: 0; border-radius: 999px; padding: .14rem .65rem;
+        font-size: .78rem; font-weight: 800; white-space: nowrap;
+        background: var(--accent-soft); color: var(--accent-deep);
+      }
+      @media (prefers-color-scheme: dark) { .hist-chip { color: var(--accent); } }
+      .hist-chip.done { background: var(--ok-bg); color: var(--ok); }
+      .hist-chip.late { background: var(--danger-bg); color: var(--danger); }
+      .hist-chip.type { background: var(--surface-2); color: var(--dim); border: 1px solid var(--border); }
 
       /* ---------- items: compact table-like rows ---------- */
       .group-title {
@@ -451,8 +579,9 @@
       @media print {
         body { background: #fff; }
         .hero { box-shadow: none; }
-        .add-box, .search-wrap, .footer-tools, .cal-card, .notif-panel,
+        .add-box, .search-wrap, .footer-tools, .cal-card, .notif-panel, .sticky-form,
         #toast, .item .actions, .day-note .accent-btn, .done-section, .summary-foot { display: none !important; }
+        .sticky-note { transform: none; box-shadow: none; border: 1px solid #d8c95a; }
         .card { box-shadow: none; break-inside: avoid; }
         .offset { margin-right: 0; margin-left: 0; }
       }
@@ -490,13 +619,29 @@
       <div class="search-wrap">
         <label class="sr-only" for="search">بحث سريع</label>
         <span class="search-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>
-        <input class="input" id="search" type="search" placeholder="بحث سريع… اكتب اسم مهمة أو عميل" autocomplete="off" />
+        <input class="input" id="search" type="search" placeholder="بحث… اكتب رقم العقد أو اسم العميل" autocomplete="off" />
         <button type="button" class="search-clear" id="search-clear" aria-label="امسح البحث" hidden>×</button>
       </div>
+      <p class="search-hint">كل شغلك محفوظ هنا. دور برقم العقد وهتلاقي سجله كله: اللي تم واللي لسه، من أي شهر فات.</p>
       <section class="card" id="search-results" aria-label="نتائج البحث" style="margin-top:.75rem" hidden></section>
 
 
       <div class="layout">
+        <div class="side-col">
+        <section class="sticky-note" aria-label="تذكيرات اليوم">
+          <span class="sticky-pin" aria-hidden="true"></span>
+          <div class="sticky-head">
+            <h2>تذكيرات اليوم</h2>
+            <span class="sticky-date" id="sticky-date"></span>
+          </div>
+          <div id="sticky-list"></div>
+          <form class="sticky-form" id="sticky-form" aria-label="اكتب تذكير على الورقة">
+            <label class="sr-only" for="sticky-input">اكتب تذكير لليوم</label>
+            <input id="sticky-input" placeholder="مثال: أكلم كومار 9 الصبح" autocomplete="off" enterkeyhint="send" />
+            <button type="submit" class="sticky-add" aria-label="ضيف التذكير">ضيف</button>
+          </form>
+        </section>
+
         <section class="card cal-card" aria-label="الـcalendar">
           <button type="button" class="cal-toggle" id="cal-toggle" aria-expanded="false" aria-label="افتح الـcalendar واختار اليوم">
             <span class="side">
@@ -526,35 +671,40 @@
             </div>
           </div>
         </section>
+        </div>
 
         <section class="card day-card" aria-label="تفاصيل اليوم">
           <div class="day-head"><h2 id="day-title"></h2></div>
 
           <div class="add-box">
-            <div class="tabs" role="group" aria-label="نوع الإضافة" id="add-tabs"></div>
             <form id="add-form" aria-label="ضيف حاجة جديدة">
-              <label class="sr-only" for="add-title" id="add-title-label">عنوان المهمة</label>
-              <input class="input" id="add-title" placeholder="مثال: متابعة مع العميل" autocomplete="off" />
-              <div class="add-row">
-                <div class="field">
-                  <label class="label" for="add-date" id="add-date-label">يوم المهمة</label>
-                  <input class="input" id="add-date" type="date" aria-label="يوم المهمة" />
-                </div>
-                <div class="field time" id="add-remind-wrap" hidden>
-                  <label class="label" for="add-remind-time">الساعة</label>
-                  <input class="input" id="add-remind-time" type="time" value="08:00" aria-label="الساعة" />
-                </div>
-                <div class="field prio" id="add-priority-wrap">
-                  <label class="label" for="add-priority">الأولوية</label>
-                  <select class="input" id="add-priority">
-                    <option value="normal">عادية</option>
-                    <option value="urgent">عاجلة</option>
-                  </select>
-                </div>
-                <button type="submit" class="primary-btn" id="add-submit">ضيف المهمة</button>
+              <label class="label quick-label" for="add-title" id="add-title-label">ضيف بسرعة — اكتب زي ما بتتكلم</label>
+              <div class="quick-row">
+                <input class="input" id="add-title" placeholder="مثال: متابعة كومار بكرة الساعة 9" autocomplete="off" enterkeyhint="send" />
+                <button type="submit" class="primary-btn send-btn" id="add-submit">ضيف<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button>
               </div>
-              <button type="button" class="more-toggle" id="add-more-toggle" aria-expanded="false">تفاصيل أكتر</button>
+              <p class="quick-hint">اكتب اليوم والساعة في نفس الجملة، زي «مراجعة مخططات يوم الأربع» أو «فكرني أكلم العميل بعد بكرة 10 الصبح»، وهي تنزل في يومها ووقتها لوحدها.</p>
+              <div class="quick-preview" id="quick-preview" aria-live="polite" hidden></div>
+              <button type="button" class="more-toggle" id="add-more-toggle" aria-expanded="false">أعدّل اليوم والساعة بنفسي</button>
               <div id="add-more" hidden>
+                <div class="tabs" role="group" aria-label="نوع الإضافة" id="add-tabs"></div>
+                <div class="add-row">
+                  <div class="field">
+                    <label class="label" for="add-date" id="add-date-label">يوم المهمة</label>
+                    <input class="input" id="add-date" type="date" aria-label="يوم المهمة" />
+                  </div>
+                  <div class="field time" id="add-remind-wrap" hidden>
+                    <label class="label" for="add-remind-time">الساعة</label>
+                    <input class="input" id="add-remind-time" type="time" value="08:00" aria-label="الساعة" />
+                  </div>
+                  <div class="field prio" id="add-priority-wrap">
+                    <label class="label" for="add-priority">الأولوية</label>
+                    <select class="input" id="add-priority">
+                      <option value="normal">عادية</option>
+                      <option value="urgent">عاجلة</option>
+                    </select>
+                  </div>
+                </div>
                 <div class="chips" id="add-chips"></div>
                 <div class="grid2">
                   <div id="add-category-wrap" hidden>
@@ -603,12 +753,11 @@
 
       <section class="footer-tools offset" aria-label="الحفظ والنسخة الاحتياطية">
         <div class="row">
-          <button type="button" class="small-btn" id="day-plan-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>نزّل خطة اليوم</button>
           <button type="button" class="small-btn" id="backup-download"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>نزّل نسخة احتياطية</button>
           <button type="button" class="small-btn" id="backup-restore"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>استرجع نسخة احتياطية</button>
           <input type="file" id="backup-file" accept="application/json,.json" hidden />
         </div>
-        <p class="save-note" id="save-note">بيتحفظ تلقائيًا على الجهاز ده.</p>
+        <p class="save-note" id="save-note">كل حاجة بتتحفظ تلقائيًا على الجهاز ده، ودور برقم العقد من فوق تلاقي سجلها من أي شهر فات.</p>
         <p class="notice" id="backup-notice" role="status" hidden></p>
         <p class="error" id="backup-error" role="alert" hidden></p>
       </section>
@@ -807,14 +956,25 @@
         ["ما قدرناش نقرا الملف، جرّب تاني.", "We could not read the file — please try again."],
         ["تفاصيل أكتر", "More details"],
         ["اخفي التفاصيل", "Hide details"],
-        ["بيتحفظ تلقائيًا على الجهاز ده.", "Saved automatically on this device."],
+        ["كل حاجة بتتحفظ تلقائيًا على الجهاز ده، ودور برقم العقد من فوق تلاقي سجلها من أي شهر فات.", "Everything is saved automatically on this device; search by contract number above to see its history from any past month."],
         ["اليوم ده فاضي. ضيف أول حاجة من فوق.", "This day is empty. Add the first item above."],
         ["ملخص اليوم بيتجهز الساعة 3 العصر.", "The day summary is prepared at 3 PM."],
         ["مفيش ملخص لليوم ده.", "No summary for this day."],
         ["رحّل المتأخر لبكرة", "Move overdue to tomorrow"],
-        ["بحث سريع… اكتب اسم مهمة أو عميل", "Quick search… type a task or client name"],
+        ["بحث… اكتب رقم العقد أو اسم العميل", "Search… type a contract number or client name"],
+        ["كل شغلك محفوظ هنا. دور برقم العقد وهتلاقي سجله كله: اللي تم واللي لسه، من أي شهر فات.", "All your work is saved here. Search by contract number to see its whole history: done and still open, from any past month."],
         ["بحث سريع", "Quick search"],
-        ["امسح البحث", "Clear search"]
+        ["امسح البحث", "Clear search"],
+        ["ضيف بسرعة — اكتب زي ما بتتكلم", "Quick add — write it like you say it"],
+        ["مثال: متابعة كومار بكرة الساعة 9", "Example: Follow up with Kumar tomorrow at 9"],
+        ["اكتب اليوم والساعة في نفس الجملة، زي «مراجعة مخططات يوم الأربع» أو «فكرني أكلم العميل بعد بكرة 10 الصبح»، وهي تنزل في يومها ووقتها لوحدها.", "Write the day and time in the same sentence, like “Review drawings on Wednesday” or “Remind me to call the client the day after tomorrow at 10 AM”, and it lands on its day and time by itself."],
+        ["أعدّل اليوم والساعة بنفسي", "Set the day and time myself"],
+        ["اخفي التعديل اليدوي", "Hide manual settings"],
+        ["ضيف", "Add"],
+        ["مثال: أكلم كومار 9 الصبح", "E.g. Call Kumar at 9 AM"],
+        ["اكتب تذكير لليوم", "Write a reminder for today"],
+        ["اكتب تذكير على الورقة", "Write a reminder on the note"],
+        ["ضيف التذكير", "Add reminder"]
       ];
       var PATTERNS = [
         [/^خلّصت الحدث: /, "Mark event done: "],
@@ -961,7 +1121,7 @@
         renderAlerts();
         if (state.notifOpen) $("notif-panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
       });
-      $("day-plan-btn").addEventListener("click", downloadDayPlan);
+      /* no printing / paper downloads: everything stays saved and searchable here */
       document.addEventListener("keydown", function (event) {
         var tag = (event.target && event.target.tagName) || "";
         if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || event.metaKey || event.ctrlKey || event.altKey) return;
@@ -1054,7 +1214,7 @@
         selectedDay: dateKey(now),
         viewYear: now.getFullYear(), viewMonth: now.getMonth(),
         calOpen: false, kind: "task",
-        addDate: dateKey(now), noDate: false,
+        addDate: dateKey(now), addTime: "08:00", noDate: false, manual: false,
         editingKey: "", editError: "", confirmDelete: "",
         search: "", showDone: false, autoSummaryFor: "",
         notifOpen: false, notifSound: false, notified: {}
@@ -1075,7 +1235,7 @@
           if (saveFailed) {
             saveFailed = false;
             var ok = $("save-note");
-            if (ok) { ok.textContent = "بيتحفظ تلقائيًا على الجهاز ده."; ok.classList.remove("warn"); }
+            if (ok) { ok.textContent = "كل حاجة بتتحفظ تلقائيًا على الجهاز ده، ودور برقم العقد من فوق تلاقي سجلها من أي شهر فات."; ok.classList.remove("warn"); }
           }
         } catch (e) {
           saveFailed = true;
@@ -1103,7 +1263,8 @@
         }).map(function (r) {
           return {
             id: cleanNum(r.id), title: cleanStr(r.title), notes: cleanStr(r.notes),
-            remindAt: new Date(r.remindAt).toISOString(), done: r.done === true
+            remindAt: new Date(r.remindAt).toISOString(), done: r.done === true,
+            completedDay: cleanDate(r.completedDay)
           };
         });
         state.events = (Array.isArray(data.events) ? data.events : []).filter(function (e) {
@@ -1112,7 +1273,8 @@
           return {
             id: cleanNum(e.id), title: cleanStr(e.title), notes: cleanStr(e.notes),
             date: cleanDate(e.date), startTime: cleanTime(e.startTime), endTime: cleanTime(e.endTime),
-            category: CATEGORIES[e.category] ? e.category : "work", done: e.done === true
+            category: CATEGORIES[e.category] ? e.category : "work", done: e.done === true,
+            completedDay: cleanDate(e.completedDay)
           };
         });
         state.summaries = {};
@@ -1323,7 +1485,9 @@
           '<p class="title' + (task.done ? " done" : "") + '">' + esc(task.title) +
           (task.priority === "urgent" && !task.done ? '<span class="badge badge-urgent">عاجلة</span>' : "") + "</p>" +
           (task.notes ? '<p class="notes">' + esc(task.notes) + "</p>" : "") +
-          '<p class="when' + (overdue ? " overdue" : "") + '">' + (task.dueDate ? dueLabel(task.dueDate, today) : "من غير تاريخ") + "</p></div>" +
+          '<p class="when' + (overdue ? " overdue" : "") + '">' + (task.dueDate ? dueLabel(task.dueDate, today) : "من غير تاريخ") +
+          (task.done && task.completedDay ? " · " + L("تمت ", "Done ") + dayShortFmt.format(keyToDate(task.completedDay)) : "") +
+          "</p></div>" +
           '<div class="actions">' +
           (task.done
             ? '<button type="button" class="small-btn" data-action="toggle-done" data-key="' + key + '" aria-label="رجّع المهمة: ' + esc(task.title) + '">رجّعها</button>'
@@ -1508,6 +1672,275 @@
         return '<button type="button" class="chip' + (active ? " active" : "") + '" data-action="' + action +
           '" data-value="' + esc(value) + '" aria-pressed="' + active + '">' + esc(label) + "</button>";
       }
+      /* ---------- quick add: write it like a chat message ---------- */
+      /* quick-parse:start */
+      var NUM_WORDS = {
+        "واحدة": 1, "واحده": 1, "واحد": 1, "اتنين": 2, "اثنين": 2, "إثنين": 2, "تنين": 2,
+        "تلاتة": 3, "تلاته": 3, "ثلاثة": 3, "ثلاثه": 3, "أربعة": 4, "اربعة": 4, "أربعه": 4, "اربعه": 4,
+        "خمسة": 5, "خمسه": 5, "ستة": 6, "سته": 6, "سبعة": 7, "سبعه": 7,
+        "تمانية": 8, "تمانيه": 8, "ثمانية": 8, "ثمانيه": 8, "تسعة": 9, "تسعه": 9,
+        "عشرة": 10, "عشره": 10, "حداشر": 11, "إحداشر": 11, "اتناشر": 12, "اثناشر": 12
+      };
+      var NUM_SRC = "(?:\\d{1,2}|" + Object.keys(NUM_WORDS).sort(function (a, b) { return b.length - a.length; }).join("|") + ")";
+      var PERIOD_SRC = "(?:الصبح|صباحا|صباحاً|الضهر|الظهر|ظهرا|ظهراً|العصر|عصرا|عصراً|المغرب|بالليل|مساء|مساءً|ليلا|ليلاً)";
+      var MIN_SRC = "(?:ونص|ونصف|وربع|وتلت|إلا ربع|الا ربع|إلا تلت|الا تلت)";
+      function boundaryRx(body) {
+        return new RegExp("(?<=^|[\\s،,:؛(\\[])(" + body + ")(?=$|[\\s،,:؛.!؟)\\]])");
+      }
+      function numValue(s) {
+        if (/^\d+$/.test(s)) return Number(s);
+        return NUM_WORDS[s] || null;
+      }
+      function periodKind(p) {
+        if (!p) return "";
+        if (/صبح|صباح/.test(p)) return "am";
+        if (/ضهر|ظهر/.test(p)) return "noon";
+        return "pm";
+      }
+      function to24h(hour, minute, period, minusPart) {
+        var h = hour, m = minute || 0;
+        if (minusPart) { h -= 1; m = minusPart; }
+        if (period === "am") h = h % 12;
+        else if (period === "noon") h = h === 12 ? 12 : h;
+        else if (period === "pm") h = h < 12 ? h + 12 : h;
+        else if (h >= 1 && h <= 6) h += 12;
+        if (h < 0) h += 24;
+        if (h > 23) h = h % 24;
+        return pad(h) + ":" + pad(m);
+      }
+      function minPartValue(s) {
+        if (!s) return { minute: 0, minus: 0 };
+        if (/نص|نصف/.test(s)) return { minute: 30, minus: 0 };
+        if (/إلا ربع|الا ربع/.test(s)) return { minute: 0, minus: 45 };
+        if (/إلا تلت|الا تلت/.test(s)) return { minute: 0, minus: 40 };
+        if (/ربع/.test(s)) return { minute: 15, minus: 0 };
+        if (/تلت/.test(s)) return { minute: 20, minus: 0 };
+        return { minute: 0, minus: 0 };
+      }
+      function parseQuick(rawText) {
+        var today = todayKey();
+        var text = String(rawText || "")
+          .replace(/[٠-٩]/g, function (c) { return "٠١٢٣٤٥٦٧٨٩".indexOf(c); })
+          .replace(/[۰-۹]/g, function (c) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(c); })
+          .replace(/\s+/g, " ").trim();
+        var out = {
+          title: "", kind: "task", date: state.selectedDay, time: null,
+          priority: "normal", category: "work",
+          explicitDay: false, explicitTime: false, defaultTime: false, past: false
+        };
+        var explicitKind = "", dateSource = "", weekdayDiff = null, weekdayNext = false;
+        function strip(rx, onMatch) {
+          var m = text.match(rx);
+          if (m) { if (onMatch) onMatch(m); text = text.replace(rx, " ").replace(/\s+/g, " ").trim(); }
+          return Boolean(m);
+        }
+        function setDay(key, source) {
+          if (!out.explicitDay) { out.date = key; out.explicitDay = true; dateSource = source; }
+        }
+        /* leading command verbs: «ضيف متابعة…» */
+        text = text.replace(/^(?:ضيف|أضيف|اضيف|اكتب|سجّل|سجل|حط)(?:\s+(?:لي|لى))?\s+/, "");
+        /* urgent */
+        strip(boundaryRx("عاجلة|عاجل|مستعجلة|مستعجل|ضرورية|ضروري"), function () { out.priority = "urgent"; });
+        /* explicit kind words */
+        strip(boundaryRx("(?:فكّرني|فكرني|ذكّرني|ذكرني|نبّهني|نبهني)(?:\\s+(?:أني|إني|اني|إنى))?"),
+          function () { explicitKind = "reminder"; });
+        if (/^(?:تذكير|reminder)\s*[:：]?\s+/.test(text)) {
+          explicitKind = "reminder";
+          text = text.replace(/^(?:تذكير|reminder)\s*[:：]?\s+/, "");
+        }
+        if (/^(?:مهمة|مهمه|task)\s*[:：]?\s+/.test(text)) {
+          explicitKind = explicitKind || "task";
+          text = text.replace(/^(?:مهمة|مهمه|task)\s*[:：]?\s+/, "");
+        }
+        if (/^(?:حدث|event)\s*[:：]?\s+/.test(text)) {
+          explicitKind = "event";
+          text = text.replace(/^(?:حدث|event)\s*[:：]?\s+/, "");
+        }
+        /* «بعد ساعة / بعد نص ساعة / بعد 30 دقيقة» */
+        var relDone = strip(boundaryRx("بعد\\s+(نص ساعة|نصف ساعة|ساعتين|ساعة|ساعه|(\\d{1,3})\\s*(?:دقيقة|دقائق|دقايق)|(\\d{1,2})\\s*(?:ساعة|ساعات|ساعه))"),
+          function (m) {
+            var mins = m[2] === "نص ساعة" || m[2] === "نصف ساعة" ? 30
+              : m[2] === "ساعتين" ? 120
+              : m[3] ? Number(m[3])
+              : m[4] ? Number(m[4]) * 60 : 60;
+            var when = new Date(now.getTime() + mins * 60000);
+            setDay(dateKey(when), "relative");
+            out.time = pad(when.getHours()) + ":" + pad(when.getMinutes());
+            out.explicitTime = true;
+          });
+        /* day offsets */
+        strip(boundaryRx("بعد\\s+(?:بكرة|بكرا|غداً|غدا|غد)"), function () { setDay(addDaysKey(today, 2), "offset"); });
+        strip(boundaryRx("بعد\\s+يومين"), function () { setDay(addDaysKey(today, 2), "offset"); });
+        strip(boundaryRx("بعد\\s+(" + NUM_SRC + ")\\s+(?:أيام|ايام|يوم)"), function (m) {
+          var n = numValue(m[2]); if (n) setDay(addDaysKey(today, n), "offset");
+        });
+        strip(boundaryRx("بعد\\s+(?:أسبوع|اسبوع)|الأسبوع\\s+(?:الجاي|القادم)|الاسبوع\\s+(?:الجاي|القادم)"),
+          function () { setDay(addDaysKey(today, 7), "offset"); });
+        /* explicit calendar date: 25/12 or 25 ديسمبر or يوم 25 */
+        var MONTHS = { "يناير": 0, "فبراير": 1, "مارس": 2, "أبريل": 3, "ابريل": 3, "مايو": 4, "يونيو": 5,
+          "يوليو": 6, "أغسطس": 7, "اغسطس": 7, "سبتمبر": 8, "أكتوبر": 9, "اكتوبر": 9, "نوفمبر": 10, "ديسمبر": 11 };
+        strip(boundaryRx("(?:يوم\\s+)?(\\d{1,2})\\s*[\\/\\-]\\s*(\\d{1,2})(?:\\s*[\\/\\-]\\s*(\\d{2,4}))?"), function (m) {
+          var d = Number(m[2]), mo = Number(m[3]) - 1;
+          if (d < 1 || d > 31 || mo < 0 || mo > 11) return;
+          var y = m[4] ? Number(m[4]) : keyToDate(today).getFullYear();
+          if (y < 100) y += 2000;
+          var key = dateKey(new Date(y, mo, d));
+          if (!m[4] && key < today) key = dateKey(new Date(y + 1, mo, d));
+          setDay(key, "date");
+        });
+        strip(boundaryRx("(?:يوم\\s+)?(\\d{1,2})\\s+(" + Object.keys(MONTHS).join("|") + ")"), function (m) {
+          var d = Number(m[2]), mo = MONTHS[m[3]], y = keyToDate(today).getFullYear();
+          if (d < 1 || d > 31) return;
+          var key = dateKey(new Date(y, mo, d));
+          if (key < today) key = dateKey(new Date(y + 1, mo, d));
+          setDay(key, "date");
+        });
+        /* weekday: يوم الأربع / الأربع الجاي / الخميس */
+        var DOW = [
+          [/الأحد|الاحد|الحد/, 0], [/الاثنين|الاتنين|الإثنين/, 1],
+          [/الثلاثاء|التلاتاء|التلات/, 2], [/الأربعاء|الاربعاء|الأربع|الاربع/, 3],
+          [/الخميس/, 4], [/الجمعة|الجمعه/, 5], [/السبت/, 6]
+        ];
+        strip(boundaryRx("(?:يوم\\s+)?(الأحد|الاحد|الاثنين|الاتنين|الإثنين|الثلاثاء|التلاتاء|التلات|الأربعاء|الاربعاء|الأربع|الاربع|الخميس|الجمعة|الجمعه|السبت|يوم\\s+(?:الحد|التلات))(?:\\s+(الجاي|القادم|اللي جاي))?"),
+          function (m) {
+            var name = m[2].replace(/^يوم\s+/, "");
+            var dow = null;
+            DOW.forEach(function (pair) { if (pair[0].test(name)) dow = pair[1]; });
+            if (dow === null) return;
+            weekdayNext = Boolean(m[3]);
+            weekdayDiff = (dow - keyToDate(today).getDay() + 7) % 7;
+            if (weekdayNext && weekdayDiff === 0) weekdayDiff = 7;
+            setDay(addDaysKey(today, weekdayDiff), "weekday");
+          });
+        strip(boundaryRx("يوم\\s+(\\d{1,2})(?!\\s*[:\\/])"), function (m) {
+          var d = Number(m[2]);
+          if (d < 1 || d > 31) return;
+          var base = keyToDate(today);
+          var key = dateKey(new Date(base.getFullYear(), base.getMonth(), d));
+          if (key < today) key = dateKey(new Date(base.getFullYear(), base.getMonth() + 1, d));
+          setDay(key, "date");
+        });
+        /* simple day words */
+        strip(boundaryRx("بكرة|بكرا|غداً|غدا"), function () { setDay(addDaysKey(today, 1), "offset"); });
+        strip(boundaryRx("النهاردة|النهارده|انهارده|اليوم"), function () { setDay(today, "offset"); });
+        strip(boundaryRx("امبارح|أمس|امس"), function () { setDay(addDaysKey(today, -1), "offset"); });
+        /* time of day */
+        if (!out.explicitTime) {
+          var timeFound = strip(boundaryRx("(?:الساعة|الساعه)\\s+(" + NUM_SRC + ")(?:\\s*:\\s*(\\d{2}))?(?:\\s+(" + MIN_SRC + "))?(?:\\s+(" + PERIOD_SRC + "))?"),
+            function (m) {
+              var h = numValue(m[2]); if (!h && h !== 0) return;
+              var mp = minPartValue(m[4]);
+              out.time = to24h(h, m[3] ? Number(m[3]) : mp.minute, periodKind(m[5]), mp.minus);
+              out.explicitTime = true;
+            });
+          if (!timeFound) timeFound = strip(boundaryRx("(\\d{1,2})\\s*:\\s*(\\d{2})(?:\\s*(ص|م|am|pm|AM|PM))?(?:\\s+(" + PERIOD_SRC + "))?"),
+            function (m) {
+              var period = periodKind(m[5]) || (m[4] === "ص" || /am/i.test(m[4] || "") ? "am" : m[4] ? "pm" : "");
+              out.time = to24h(Number(m[2]), Number(m[3]), period, 0);
+              out.explicitTime = true;
+            });
+          if (!timeFound) timeFound = strip(boundaryRx("(" + NUM_SRC + ")(?:\\s+(" + MIN_SRC + "))?\\s+(" + PERIOD_SRC + ")"),
+            function (m) {
+              var h = numValue(m[2]); if (!h) return;
+              var mp = minPartValue(m[3]);
+              out.time = to24h(h, mp.minute, periodKind(m[4]), mp.minus);
+              out.explicitTime = true;
+            });
+          if (!timeFound) timeFound = strip(boundaryRx("(" + NUM_SRC + ")\\s+(" + MIN_SRC + ")"),
+            function (m) {
+              var h = numValue(m[2]); if (!h || h > 12) return;
+              var mp = minPartValue(m[3]);
+              out.time = to24h(h, mp.minute, "", mp.minus);
+              out.explicitTime = true;
+            });
+          if (!timeFound) strip(boundaryRx("الضهر|الظهر|العصر|المغرب|بالليل|الصبح"), function (m) {
+            var map = { "الضهر": "12:00", "الظهر": "12:00", "العصر": "15:00", "المغرب": "18:00", "بالليل": "20:00", "الصبح": "08:00" };
+            out.time = map[m[1]] || null;
+            if (out.time) out.explicitTime = true;
+          });
+        }
+        /* event-flavoured words stay in the title */
+        var eventWord = /(?:^|\s)(اجتماع|مقابلة|زيارة|ميتنج)(?=$|\s)/.test(text);
+        if (/اجتماع|مقابلة|ميتنج/.test(text)) out.category = "meeting";
+        else if (/مكالمة|اتصال/.test(text)) out.category = "call";
+        out.kind = explicitKind || (eventWord ? "event" : out.explicitTime ? "reminder" : "task");
+        /* «يوم الأربع» said on Wednesday after the time has passed means next Wednesday */
+        if (dateSource === "weekday" && weekdayDiff === 0 && !weekdayNext && out.time &&
+            new Date(out.date + "T" + out.time + ":00") <= now) {
+          out.date = addDaysKey(out.date, 7);
+        }
+        if (out.kind === "reminder" && !out.time) { out.time = "08:00"; out.defaultTime = true; }
+        if (out.time && new Date(out.date + "T" + out.time + ":00") <= now) out.past = true;
+        /* clean the remaining title */
+        text = text
+          .replace(boundaryRx("الساعة|الساعه"), " ")
+          .replace(/\s+(?:تمام|ماشي)$/, "")
+          .replace(/^(?:يوم|في|على)\s+/, "")
+          .replace(/\s+(?:يوم|في)$/, "")
+          .replace(/\s*[:：،,؛]+\s*$/, "")
+          .replace(/^[:：،,؛\-\s]+/, "")
+          .replace(/\s+/g, " ").trim();
+        out.title = text;
+        return out;
+      }
+      /* quick-parse:end */
+
+      function quickKindLabel(kind) {
+        return kind === "event" ? L("حدث", "Event") : kind === "reminder" ? L("تذكير", "Reminder") : L("مهمة", "Task");
+      }
+      function renderQuickPreview() {
+        var box = $("quick-preview");
+        var raw = $("add-title").value.trim();
+        if (!raw) { box.hidden = true; box.innerHTML = ""; return; }
+        var p = parseQuick(raw);
+        var today = todayKey();
+        var chips = "";
+        if (state.manual) {
+          chips += '<span class="qp-chip warn">' + L("بالإعدادات اليدوية اللي تحت", "Using the manual settings below") + "</span>";
+        } else {
+          chips += '<span class="qp-chip">' + quickKindLabel(p.kind) + "</span>";
+          chips += '<span class="qp-chip">' + dayName(p.date, today) + " · " +
+            dayShortFmt.format(keyToDate(p.date)) + "</span>";
+          if (p.time && p.kind !== "task") {
+            chips += '<span class="qp-chip">' + L("الساعة ", "") + fmtClock(p.time) +
+              (p.defaultTime ? L(" (افتراضي)", " (default)") : "") + "</span>";
+          }
+          if (p.priority === "urgent" && p.kind === "task") {
+            chips += '<span class="qp-chip urgent">' + L("عاجلة", "Urgent") + "</span>";
+          }
+          if (p.past) chips += '<span class="qp-chip warn">' + L("الوقت ده عدى", "That time has passed") + "</span>";
+        }
+        box.hidden = false;
+        box.innerHTML = '<div class="qp-chips">' + chips + "</div>" +
+          '<p class="qp-title">' + (p.title
+            ? L("هيتضاف باسم: ", "Will be added as: ") + '«<span class="user-text">' + esc(p.title) + "</span>»"
+            : L("اكتب هتتابع إيه، زي: متابعة كومار بكرة", "Write what to follow up, e.g. Follow up with Kumar tomorrow")) +
+          (state.manual
+            ? ' <button type="button" class="qp-auto" data-action="quick-auto">' + L("ارجع للتلقائي", "Back to automatic") + "</button>"
+            : "") + "</p>";
+      }
+      function syncQuick() {
+        var raw = $("add-title").value.trim();
+        if (!raw) {
+          state.manual = false;
+          renderQuickPreview();
+          return;
+        }
+        if (!state.manual) {
+          var p = parseQuick(raw);
+          state.kind = p.kind;
+          state.addDate = p.date;
+          state.noDate = false;
+          state.addTime = p.time || "08:00";
+          $("add-remind-time").value = state.addTime;
+          $("add-start").value = p.kind === "event" && p.time ? p.time : "";
+          $("add-priority").value = p.priority;
+          $("add-category").value = p.category;
+          renderAddForm();
+        }
+        renderQuickPreview();
+      }
+
       /* ---------- add form ---------- */
       function renderAddForm() {
         var tabs = [
@@ -1521,10 +1954,6 @@
             t.icon + " " + t.label + "</button>";
         }).join("");
 
-        var kindLabel = state.kind === "event" ? "الحدث" : state.kind === "task" ? "المهمة" : "التذكير";
-        $("add-title-label").textContent = "عنوان " + kindLabel;
-        $("add-title").placeholder = state.kind === "event" ? "مثال: زيارة موقع العميل"
-          : state.kind === "task" ? "مثال: متابعة مع العميل" : "مثال: أكلم كومار";
         $("add-date-label").textContent = state.kind === "reminder" ? "التذكير يروح ليوم"
           : state.kind === "event" ? "يوم الحدث" : "يوم المهمة";
         $("add-category-wrap").hidden = state.kind !== "event";
@@ -1532,8 +1961,13 @@
         $("add-remind-wrap").hidden = state.kind !== "reminder";
         $("add-event-times").hidden = state.kind !== "event";
         $("add-time-chips").hidden = state.kind !== "reminder";
-        $("add-submit").textContent = state.kind === "event" ? "ضيف الحدث"
-          : state.kind === "task" ? "ضيف المهمة" : "ضيف التذكير";
+        var moreBox = $("add-more");
+        $("add-more-toggle").textContent = moreBox.hidden
+          ? L("أعدّل اليوم والساعة بنفسي", "Set the day and time myself")
+          : L("اخفي التعديل اليدوي", "Hide manual settings");
+        $("add-more-toggle").setAttribute("aria-expanded", String(!moreBox.hidden));
+        var remindInput = $("add-remind-time");
+        if (document.activeElement !== remindInput) remindInput.value = state.addTime || "08:00";
 
         var today = todayKey();
         var chips = [
@@ -1565,23 +1999,129 @@
         }).join("");
       }
 
-      /* ---------- search & done ---------- */
+      /* ---------- search: full saved history by contract number or name ---------- */
+      function searchNorm(s) {
+        return String(s || "")
+          .replace(/[٠-٩]/g, function (c) { return "٠١٢٣٤٥٦٧٨٩".indexOf(c); })
+          .replace(/[۰-۹]/g, function (c) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(c); })
+          .toLowerCase()
+          .replace(/[إأآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
+          .replace(/\s+/g, " ").trim();
+      }
       function renderSearch() {
-        var q = state.search.trim().toLowerCase();
+        var rawQ = state.search.trim();
         var box = $("search-results");
-        if (!q) { box.hidden = true; box.innerHTML = ""; return; }
-        function matches(item) {
-          return item.title.toLowerCase().indexOf(q) !== -1 || (item.notes || "").toLowerCase().indexOf(q) !== -1;
+        if (!rawQ) { box.hidden = true; box.innerHTML = ""; return; }
+        var q = searchNorm(rawQ);
+        var qTight = q.replace(/\s+/g, "");
+        function matches(text) {
+          var t = searchNorm(text);
+          return t.indexOf(q) !== -1 || t.replace(/\s+/g, "").indexOf(qTight) !== -1;
         }
-        var evs = state.events.filter(matches);
-        var tks = state.tasks.filter(matches);
-        var rems = state.reminders.filter(matches);
+        var today = todayKey();
+        var entries = [];
+        state.tasks.forEach(function (t) {
+          if (!matches(t.title) && !matches(t.notes)) return;
+          entries.push({
+            type: "task", key: "task-" + t.id, title: t.title, notes: t.notes,
+            date: t.completedDay || t.dueDate || "", dueDate: t.dueDate,
+            done: t.done, completedDay: t.completedDay,
+            late: !t.done && t.dueDate && t.dueDate < today, time: ""
+          });
+        });
+        state.reminders.forEach(function (r) {
+          if (!matches(r.title) && !matches(r.notes)) return;
+          var when = new Date(r.remindAt);
+          entries.push({
+            type: "reminder", key: "reminder-" + r.id, title: r.title, notes: r.notes,
+            date: r.completedDay || reminderDay(r), dueDate: reminderDay(r),
+            done: r.done, completedDay: r.completedDay,
+            late: !r.done && when <= now, time: timeFmt.format(when)
+          });
+        });
+        state.events.forEach(function (e) {
+          if (!matches(e.title) && !matches(e.notes)) return;
+          entries.push({
+            type: "event", key: "event-" + e.id, title: e.title, notes: e.notes,
+            date: e.completedDay || e.date, dueDate: e.date,
+            done: e.done, completedDay: e.completedDay,
+            late: !e.done && e.date < today,
+            time: e.startTime ? fmtClock(e.startTime) : ""
+          });
+        });
+        Object.keys(state.notes).forEach(function (day) {
+          if (!matches(state.notes[day])) return;
+          entries.push({
+            type: "note", key: "", title: state.notes[day], notes: "",
+            date: day, dueDate: day, done: false, completedDay: null, late: false, time: ""
+          });
+        });
+        entries.sort(function (a, b) {
+          if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+          return 0;
+        });
+        var doneCount = entries.filter(function (e) { return e.done; }).length;
+        var openCount = entries.filter(function (e) { return e.type !== "note" && !e.done; }).length;
         box.hidden = false;
-        box.innerHTML = '<h2>نتائج البحث</h2>' +
-          (!evs.length && !tks.length && !rems.length ? '<p class="muted" style="margin:.5rem 0 0">مفيش حاجة مطابقة لبحثك.</p>' : "") +
-          groupHtml("أحداث", evs.map(renderEvent).join(""), evs.length) +
-          groupHtml("مهام", tks.map(renderTask).join(""), tks.length) +
-          groupHtml("تذكيرات", rems.map(renderReminder).join(""), rems.length);
+        if (!entries.length) {
+          box.innerHTML = '<div class="hist-head"><h2>' + L("سجل البحث", "Search history") + "</h2></div>" +
+            '<p class="muted" style="margin:.5rem 0 0">' +
+            (LANG === "en"
+              ? "Nothing saved matches “" + esc(rawQ) + "” yet. Anything you add with that number or name will show here, done or not, from any month."
+              : "مفيش حاجة محفوظة مطابقة لـ«" + esc(rawQ) + "» لحد دلوقتي. أي حاجة تضيفها بالرقم أو الاسم ده هتظهر هنا، تمت ولا لسه، من أي شهر.") +
+            "</p>";
+          return;
+        }
+        var cap = 60;
+        var shown = entries.slice(0, cap);
+        var typeLabel = function (type) {
+          return type === "task" ? L("مهمة", "Task")
+            : type === "reminder" ? L("تذكير", "Reminder")
+            : type === "event" ? L("حدث", "Event") : L("ملاحظة يوم", "Day note");
+        };
+        var rows = shown.map(function (e) {
+          var whenParts = [];
+          if (e.dueDate) whenParts.push(dayName(e.dueDate, today) + " · " + dayShortFmt.format(keyToDate(e.dueDate)));
+          else whenParts.push(L("من غير تاريخ", "No date"));
+          if (e.time) whenParts.push(e.time);
+          if (e.done && e.completedDay && e.completedDay !== e.dueDate) {
+            whenParts.push(L("تمت ", "Done ") + dayShortFmt.format(keyToDate(e.completedDay)));
+          }
+          var status = e.type === "note" ? ""
+            : e.done ? '<span class="hist-chip done">' + L("تمت ✓", "Done ✓") + "</span>"
+            : e.late ? '<span class="hist-chip late">' + L("فات وقته", "Past due") + "</span>"
+            : '<span class="hist-chip">' + L("لسه", "Still open") + "</span>";
+          return '<li class="hist-row' + (e.done ? " done" : "") + '">' +
+            (e.key
+              ? '<button type="button" class="hist-check" data-action="toggle-done" data-key="' + e.key +
+                '" aria-pressed="' + e.done + '" aria-label="' +
+                (e.done ? L("رجّع: ", "Reopen: ") : L("تمت: ", "Done: ")) + esc(e.title) + '">' +
+                (e.done ? "✓" : "") + "</button>"
+              : '<span class="hist-check" aria-hidden="true"></span>') +
+            '<div class="hist-body"><p class="hist-title user-text">' + esc(e.title) + "</p>" +
+            (e.notes ? '<p class="hist-when user-text">' + esc(e.notes) + "</p>" : "") +
+            '<p class="hist-when">' + whenParts.join(" · ") + "</p></div>" +
+            '<span class="hist-chip type">' + typeLabel(e.type) + "</span>" + status +
+            (e.dueDate
+              ? '<button type="button" class="small-btn" data-action="alert-go" data-key="' + e.dueDate + '">' +
+                L("افتح يومها", "Open its day") + "</button>"
+              : "") +
+            "</li>";
+        }).join("");
+        box.innerHTML =
+          '<div class="hist-head"><h2>' +
+          (LANG === "en" ? "History of “" + esc(rawQ) + "”" : "سجل «" + esc(rawQ) + "»") + "</h2>" +
+          '<span class="hist-count">' +
+          (LANG === "en"
+            ? entries.length + " saved item(s) · " + doneCount + " done · " + openCount + " still open"
+            : entries.length + " حاجة محفوظة · " + doneCount + " تمت · " + openCount + " لسه") +
+          "</span></div>" +
+          '<ul class="hist">' + rows + "</ul>" +
+          (entries.length > cap
+            ? '<p class="muted" style="margin:.6rem 0 0">' +
+              (LANG === "en" ? "Showing the newest " + cap + " of " + entries.length + "."
+                : "عارض أحدث " + cap + " من " + entries.length + ".") + "</p>"
+            : "");
       }
       function renderDone() {
         var doneTasks = state.tasks.filter(function (t) { return t.done; });
@@ -1739,53 +2279,55 @@
         });
         if (changed) saveState();
       }
-      function downloadDayPlan() {
-        var sel = state.selectedDay, today = todayKey();
-        var lines = [];
-        lines.push(L("خطة ", "Plan for ") + dayFmt.format(keyToDate(sel)));
-        lines.push("");
-        var tasks = sortTasks(state.tasks.filter(function (t) { return t.dueDate === sel; }));
-        lines.push(L("المهام:", "Tasks:"));
-        if (tasks.length) tasks.forEach(function (t) {
-          lines.push((t.done ? "[x] " : "[ ] ") + t.title +
-            (t.priority === "urgent" ? L(" (عاجلة)", " (urgent)") : "") +
-            (t.notes ? " — " + t.notes : ""));
-        }); else lines.push(L("مفيش مهام.", "No tasks."));
-        lines.push("");
-        var events = state.events.filter(function (e) { return e.date === sel; })
-          .sort(function (a, b) { return (a.startTime || "") < (b.startTime || "") ? -1 : 1; });
-        lines.push(L("الأحداث:", "Events:"));
-        if (events.length) events.forEach(function (e) {
-          lines.push("- " + (e.startTime ? fmtClock(e.startTime) + " " : "") + e.title +
-            " (" + CATEGORIES[e.category].label + ")" + (e.notes ? " — " + e.notes : ""));
-        }); else lines.push(L("مفيش أحداث.", "No events."));
-        lines.push("");
-        var rems = state.reminders.filter(function (r) { return reminderDay(r) === sel; });
-        lines.push(L("التذكيرات:", "Reminders:"));
-        if (rems.length) rems.forEach(function (r) {
-          lines.push("- " + timeFmt.format(new Date(r.remindAt)) + " " + r.title +
-            (r.done ? L(" (خلص)", " (done)") : "") + (r.notes ? " — " + r.notes : ""));
-        }); else lines.push(L("مفيش تذكيرات.", "No reminders."));
-        if (state.notes[sel]) { lines.push(""); lines.push(L("ملاحظة اليوم: ", "Day note: ") + state.notes[sel]); }
-        if (state.summaries[sel]) { lines.push(""); lines.push(state.summaries[sel].summary); }
-        var blob = new Blob(["\ufeff" + lines.join("\n")], { type: "text/plain;charset=utf-8" });
-        var a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = (LANG === "en" ? "day-plan-" : "خطة-اليوم-") + sel + ".txt";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-        toast(L("نزّلت خطة اليوم", "Day plan downloaded"));
+      /* ---------- sticky note: today's reminders with a done tick beside each ---------- */
+      function renderSticky() {
+        var today = todayKey();
+        $("sticky-date").textContent = dayShortFmt.format(keyToDate(today));
+        var rows = state.reminders.filter(function (r) {
+          return reminderDay(r) === today || (!r.done && reminderDay(r) < today);
+        }).sort(function (a, b) {
+          if (a.done !== b.done) return a.done ? 1 : -1;
+          return a.remindAt < b.remindAt ? -1 : a.remindAt > b.remindAt ? 1 : a.id - b.id;
+        });
+        if (!rows.length) {
+          $("sticky-list").innerHTML = '<p class="sticky-empty">' +
+            L("مفيش تذكيرات النهاردة. اكتب أول واحدة تحت على الورقة.",
+              "No reminders today. Write the first one on the note below.") + "</p>";
+          return;
+        }
+        var cap = 8;
+        var shown = rows.slice(0, cap);
+        var html = '<ul class="sticky-list">' + shown.map(function (r) {
+          var when = new Date(r.remindAt);
+          var late = !r.done && when <= now;
+          var key = "reminder-" + r.id;
+          return '<li class="sticky-row' + (r.done ? " done" : "") + '">' +
+            '<button type="button" class="sticky-check" data-action="toggle-done" data-key="' + key +
+            '" aria-pressed="' + r.done + '" aria-label="' +
+            (r.done ? L("رجّع التذكير: ", "Reopen reminder: ") : L("تمت: ", "Done: ")) + esc(r.title) +
+            '" title="' + (r.done ? L("رجّعه", "Reopen") : L("تمت", "Done")) + '">' +
+            (r.done ? "✓" : "") + "</button>" +
+            '<span class="sticky-time">' + timeFmt.format(when) + "</span>" +
+            '<span class="sticky-title user-text">' + esc(r.title) + "</span>" +
+            (late ? '<span class="sticky-late">' + L("فات وقته", "Past due") + "</span>" : "") +
+            "</li>";
+        }).join("") + "</ul>";
+        if (rows.length > cap) {
+          html += '<p class="sticky-more">' + (LANG === "en"
+            ? "+ " + (rows.length - cap) + " more below in the day details"
+            : "+ " + (rows.length - cap) + " كمان تحت في تفاصيل اليوم") + "</p>";
+        }
+        $("sticky-list").innerHTML = html;
       }
-
 
       function renderAll() {
         renderHero();
         renderAlerts();
+        renderSticky();
         renderCalendar();
         renderDay();
         renderAddForm();
+        renderQuickPreview();
         renderSearch();
         renderDone();
         saveState();
@@ -1832,19 +2374,28 @@
         } else if (action === "select-day") {
           selectDay(key);
         } else if (action === "add-chip") {
-          state.addDate = value; state.noDate = false;
+          state.addDate = value; state.noDate = false; state.manual = true;
           renderAddForm();
+          renderQuickPreview();
         } else if (action === "add-nodate") {
-          state.noDate = true;
+          state.noDate = true; state.manual = true;
           renderAddForm();
+          renderQuickPreview();
         } else if (action === "time-chip") {
           $("add-remind-time").value = value;
+          state.addTime = value; state.manual = true;
           renderAddForm();
+          renderQuickPreview();
         } else if (action === "tab") {
           state.kind = value;
+          state.manual = true;
           if (state.kind !== "task") state.noDate = false;
           setMsg("add-error", "");
           renderAddForm();
+          renderQuickPreview();
+        } else if (action === "quick-auto") {
+          state.manual = false;
+          syncQuick();
         } else if (action === "summary-generate") {
           generateSummary(state.selectedDay);
           toast("ملخص اليوم جاهز تحت");
@@ -1856,7 +2407,7 @@
           var f = findItem(key);
           if (!f.item) return;
           f.item.done = !f.item.done;
-          if (f.type === "task") f.item.completedDay = f.item.done ? today : null;
+          f.item.completedDay = f.item.done ? today : null;
           toast(f.item.done ? "تمام، اتعلّم عليها إنها خلصت ✓" : "رجعناها مفتوحة تاني");
           renderAll();
         } else if (action === "postpone-task") {
@@ -1959,12 +2510,30 @@
         renderCalendar();
       });
 
+      $("add-title").addEventListener("input", function () {
+        setMsg("add-error", "");
+        setMsg("add-notice", "");
+        syncQuick();
+      });
       $("add-date").addEventListener("change", function () {
         state.addDate = this.value;
         state.noDate = false;
+        state.manual = true;
         renderAddForm();
+        renderQuickPreview();
       });
-      $("add-remind-time").addEventListener("change", renderAddForm);
+      $("add-remind-time").addEventListener("change", function () {
+        state.addTime = this.value;
+        state.manual = true;
+        renderAddForm();
+        renderQuickPreview();
+      });
+      ["add-priority", "add-category", "add-start", "add-end"].forEach(function (id) {
+        $(id).addEventListener("change", function () {
+          state.manual = true;
+          renderQuickPreview();
+        });
+      });
       $("search").addEventListener("input", function () {
         state.search = this.value;
         $("search-clear").hidden = !this.value;
@@ -1981,57 +2550,111 @@
       $("add-more-toggle").addEventListener("click", function () {
         var box = $("add-more");
         box.hidden = !box.hidden;
-        this.setAttribute("aria-expanded", String(!box.hidden));
-        this.textContent = box.hidden ? L("تفاصيل أكتر", "More details") : L("اخفي التفاصيل", "Hide details");
+        renderAddForm();
       });
 
       $("add-form").addEventListener("submit", function (event) {
         event.preventDefault();
         setMsg("add-notice", "");
-        var title = $("add-title").value.trim();
+        var raw = $("add-title").value.trim();
         var notes = $("add-notes").value.trim();
-        var kindLabel = state.kind === "event" ? "الحدث" : state.kind === "task" ? "المهمة" : "التذكير";
-        if (!title) { setMsg("add-error", "اكتب عنوان " + kindLabel + " الأول"); return; }
-        if (state.kind !== "task" && !state.addDate) { setMsg("add-error", "اختار يوم " + kindLabel); return; }
-        if (state.kind === "task" && !state.noDate && !state.addDate) {
-          setMsg("add-error", "اختار يوم المهمة أو علّم على «من غير تاريخ»"); return;
+        var parsed = parseQuick(raw);
+        var title = parsed.title;
+        if (!raw || !title) {
+          setMsg("add-error", L("اكتب هتتابع إيه الأول، زي: متابعة كومار بكرة الساعة 9",
+            "Write what to follow up first, e.g. Follow up with Kumar tomorrow at 9"));
+          $("add-title").focus();
+          return;
         }
-        var msg = "";
-        if (state.kind === "event") {
-          var start = $("add-start").value, end = $("add-end").value;
+        var kind, date, time, priority, category, goDay;
+        if (state.manual) {
+          kind = state.kind;
+          date = state.addDate;
+          time = $("add-remind-time").value;
+          priority = $("add-priority").value;
+          category = $("add-category").value;
+          if (kind !== "task" && !date) { setMsg("add-error", "اختار يوم " + (kind === "event" ? "الحدث" : "التذكير")); return; }
+          if (kind === "task" && !state.noDate && !date) {
+            setMsg("add-error", "اختار يوم المهمة أو علّم على «من غير تاريخ»"); return;
+          }
+        } else {
+          kind = parsed.kind;
+          date = parsed.date;
+          time = parsed.time;
+          priority = parsed.priority;
+          category = parsed.category;
+        }
+        if (kind === "event") {
+          var start = state.manual ? $("add-start").value : (time || "");
+          var end = state.manual ? $("add-end").value : "";
           if (start && end && end < start) { setMsg("add-error", "وقت النهاية قبل وقت البداية، راجعهم"); return; }
           state.events.push({
-            id: nextId++, title: title, notes: notes, date: state.addDate,
+            id: nextId++, title: title, notes: notes, date: date,
             startTime: start || null, endTime: end || null,
-            category: $("add-category").value, done: false
+            category: category, done: false
           });
-          msg = "اتضاف الحدث في يومه";
-        } else if (state.kind === "task") {
+          goDay = date;
+        } else if (kind === "task") {
+          var due = state.manual && state.noDate ? null : date;
           state.tasks.push({
             id: nextId++, title: title, notes: notes,
-            dueDate: state.noDate ? null : state.addDate,
-            priority: $("add-priority").value, done: false, completedDay: null
+            dueDate: due, priority: priority, done: false, completedDay: null
           });
-          msg = "اتضافت المهمة";
+          goDay = due || todayKey();
         } else {
-          var time = $("add-remind-time").value;
           if (!time) { setMsg("add-error", "اختار وقت التذكير"); return; }
           state.reminders.push({
             id: nextId++, title: title, notes: notes,
-            remindAt: new Date(state.addDate + "T" + time + ":00").toISOString(), done: false
+            remindAt: new Date(date + "T" + time + ":00").toISOString(), done: false
           });
-          msg = "اتضاف التذكير في يومه";
+          goDay = date;
         }
+        var today = todayKey();
+        var msg = (LANG === "en" ? "Added " : "اتضاف ") + quickKindLabel(kind) + ": " + title +
+          " — " + (state.manual && state.noDate && kind === "task"
+            ? L("من غير تاريخ", "no date")
+            : dayName(goDay, today) + " · " + dayShortFmt.format(keyToDate(goDay)) +
+              (time && kind !== "task" ? L(" الساعة ", " at ") + fmtClock(time) : ""));
         setMsg("add-error", "");
         $("add-title").value = "";
         $("add-notes").value = "";
         $("add-priority").value = "normal";
         $("add-start").value = "";
         $("add-end").value = "";
-        var goDay = state.noDate ? todayKey() : state.addDate;
+        state.manual = false;
+        state.kind = kind;
+        $("add-more").hidden = true;
         selectDay(goDay);
         setMsg("add-notice", msg);
         toast(msg);
+        $("add-title").focus();
+      });
+
+      $("sticky-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var raw = $("sticky-input").value.trim();
+        if (!raw) return;
+        var parsed = parseQuick(raw);
+        if (!parsed.title) {
+          toast(L("اكتب التذكير الأول، زي: أكلم كومار 9 الصبح", "Write the reminder first, e.g. Call Kumar at 9 AM"));
+          return;
+        }
+        var today = todayKey();
+        var date = parsed.explicitDay ? parsed.date : today;
+        var time = parsed.time || "08:00";
+        /* writing «9 الصبح» on the note after 9 means tomorrow morning */
+        if (!parsed.explicitDay && new Date(date + "T" + time + ":00") <= now) {
+          date = addDaysKey(today, 1);
+        }
+        state.reminders.push({
+          id: nextId++, title: parsed.title, notes: "",
+          remindAt: new Date(date + "T" + time + ":00").toISOString(), done: false
+        });
+        $("sticky-input").value = "";
+        renderAll();
+        toast((LANG === "en" ? "Added reminder: " : "اتضاف تذكير: ") + parsed.title + " — " +
+          dayName(date, today) + L(" الساعة ", " at ") + fmtClock(time));
+        $("sticky-input").focus();
       });
 
       $("day-note").addEventListener("input", function () {
