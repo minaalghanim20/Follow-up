@@ -84,7 +84,7 @@
       button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
         outline: 2px solid var(--accent); outline-offset: 2px;
       }
-      h1, h2, h3, .cal-title, .group-title, .tab, .summary-head h3 {
+      h1, h2, h3, .cal-title, .group-title, .summary-head h3 {
         font-family: "Cairo", "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
       }
       main { max-width: 72rem; margin: 0 auto; padding: clamp(.7rem, 2vw, 1.25rem) clamp(.7rem, 2vw, 1.25rem) 2.5rem; }
@@ -292,8 +292,8 @@
       .day-cell .num { font-size: 1rem; line-height: 1.3; font-weight: 700; font-variant-numeric: tabular-nums; }
       .dots { margin-top: .25rem; height: .45rem; display: flex; align-items: center; gap: .22rem; }
       .dot { width: .45rem; height: .45rem; border-radius: 999px; }
-      .dot-task { border-radius: 2px; background: var(--warn); }
-      .dot-rem { border-radius: 0; transform: rotate(45deg); background: var(--danger); }
+      .dot-rem { background: var(--accent); }
+      .dot-late { background: var(--danger); }
       .summary-dot { position: absolute; top: .3rem; inset-inline-start: .3rem; width: .38rem; height: .38rem; border-radius: 999px; background: var(--ok); }
       .legend {
         margin-top: .85rem; padding-top: .7rem; border-top: 1px solid var(--border);
@@ -380,7 +380,6 @@
         font-size: .87rem; font-weight: 800; color: var(--accent);
       }
       .qp-auto:hover { text-decoration: underline; }
-      #add-more .tabs { margin-top: .55rem; }
       .add-row { margin-top: .65rem; display: flex; flex-wrap: wrap; align-items: flex-end; gap: .55rem; }
       .add-row .field { flex: 1 1 10rem; min-width: 0; }
       .add-row .field.time { flex: 0 1 8.5rem; }
@@ -394,17 +393,6 @@
       }
       .more-toggle:hover { text-decoration: underline; }
 
-      .tabs {
-        display: grid; grid-template-columns: repeat(3, 1fr); gap: .3rem;
-        border-radius: .75rem; background: var(--surface); border: 1px solid var(--border); padding: .3rem;
-      }
-      .tab {
-        display: flex; align-items: center; justify-content: center; gap: .45rem;
-        border: 0; border-radius: .55rem; background: transparent; padding: .5rem .4rem;
-        font-size: .98rem; font-weight: 800; color: var(--dim); min-height: 2.55rem;
-      }
-      .tab:hover { color: var(--accent); }
-      .tab.active { background: var(--accent); color: var(--on-accent); }
       .search-wrap { margin-top: 1rem; position: relative; }
       .search-wrap .search-icon {
         position: absolute; inset-inline-start: .85rem; top: 50%; transform: translateY(-50%);
@@ -484,7 +472,11 @@
         .item { align-items: flex-start; }
         .item .actions { width: 100%; margin-inline-start: 0; }
       }
-      .cat-dot { width: .65rem; height: .65rem; flex-shrink: 0; border-radius: 999px; }
+      kbd {
+        font-family: inherit; font-size: .82em; font-weight: 800;
+        border: 1px solid var(--border); border-bottom-width: 2px; border-radius: .35rem;
+        background: var(--surface); color: var(--text); padding: .02rem .4rem;
+      }
       .bell {
         width: 2rem; height: 2rem; flex-shrink: 0; display: flex; align-items: center; justify-content: center;
         border-radius: .55rem; background: var(--accent-soft); color: var(--accent);
@@ -664,9 +656,8 @@
             </div>
             <div class="cal-grid" id="cal-grid"></div>
             <div class="legend">
-              <span><span class="dot" style="background:var(--cat-work)"></span> حدث</span>
-              <span><span class="dot dot-task"></span> مهمة مفتوحة</span>
-              <span><span class="dot dot-rem"></span> تذكير</span>
+              <span><span class="dot dot-rem"></span> تذكير لسه</span>
+              <span><span class="dot dot-late"></span> تذكير فات وقته</span>
               <span><span class="dot" style="width:.375rem;height:.375rem;background:var(--gold)"></span> ملخص اليوم جاهز</span>
             </div>
           </div>
@@ -678,24 +669,23 @@
 
           <div class="add-box">
             <form id="add-form" aria-label="ضيف حاجة جديدة">
-              <label class="label quick-label" for="add-title" id="add-title-label">ضيف بسرعة — اكتب زي ما بتتكلم</label>
+              <label class="label quick-label" for="add-title" id="add-title-label">ضيف تذكير — اكتب زي ما بتتكلم ودوس Enter</label>
               <div class="quick-row">
                 <input class="input" id="add-title" placeholder="مثال: متابعة كومار بكرة الساعة 9" autocomplete="off" enterkeyhint="send" />
                 <button type="submit" class="primary-btn send-btn" id="add-submit">ضيف<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></button>
               </div>
-              <p class="quick-hint">اكتب اليوم والساعة في نفس الجملة، زي «مراجعة مخططات يوم الأربع» أو «فكرني أكلم العميل بعد بكرة 10 الصبح»، وهي تنزل في يومها ووقتها لوحدها.</p>
+              <p class="quick-hint">اكتب اليوم والساعة في نفس الجملة، زي «مراجعة مخططات يوم الأربع» أو «فكرني أكلم العميل بعد بكرة 10 الصبح»، ودوس <kbd>Enter</kbd> وهتتضاف على طول زي زرار «ضيف» بالظبط. واللي يخلص دوس جنبه «تمت ✓» فيتشطب.</p>
               <div class="quick-preview" id="quick-preview" aria-live="polite" hidden></div>
               <button type="button" class="more-toggle" id="add-more-toggle" aria-expanded="false">أعدّل اليوم والساعة بنفسي</button>
               <div id="add-more" hidden>
-                <div class="tabs" role="group" aria-label="نوع الإضافة" id="add-tabs"></div>
                 <div class="add-row">
                   <div class="field">
-                    <label class="label" for="add-date" id="add-date-label">يوم المهمة</label>
-                    <input class="input" id="add-date" type="date" aria-label="يوم المهمة" />
+                    <label class="label" for="add-date" id="add-date-label">يوم التذكير</label>
+                    <input class="input" id="add-date" type="date" aria-label="يوم التذكير" />
                   </div>
-                  <div class="field time" id="add-remind-wrap" hidden>
-                    <label class="label" for="add-remind-time">الساعة</label>
-                    <input class="input" id="add-remind-time" type="time" value="08:00" aria-label="الساعة" />
+                  <div class="field time" id="add-remind-wrap">
+                    <label class="label" for="add-remind-time">الساعة (اختياري)</label>
+                    <input class="input" id="add-remind-time" type="time" aria-label="الساعة (اختياري)" />
                   </div>
                   <div class="field prio" id="add-priority-wrap">
                     <label class="label" for="add-priority">الأولوية</label>
@@ -706,28 +696,7 @@
                   </div>
                 </div>
                 <div class="chips" id="add-chips"></div>
-                <div class="grid2">
-                  <div id="add-category-wrap" hidden>
-                    <label class="label" for="add-category">النوع</label>
-                    <select class="input" id="add-category">
-                      <option value="work">شغل</option>
-                      <option value="meeting">اجتماع</option>
-                      <option value="call">مكالمة</option>
-                      <option value="personal">شخصي</option>
-                    </select>
-                  </div>
-                </div>
-                <div class="grid2" id="add-event-times" hidden>
-                  <div>
-                    <label class="label" for="add-start">من الساعة (اختياري)</label>
-                    <input class="input" id="add-start" type="time" aria-label="من الساعة" />
-                  </div>
-                  <div>
-                    <label class="label" for="add-end">للساعة (اختياري)</label>
-                    <input class="input" id="add-end" type="time" aria-label="للساعة" />
-                  </div>
-                </div>
-                <div class="chips" id="add-time-chips" hidden></div>
+                <div class="chips" id="add-time-chips"></div>
                 <label class="label" for="add-notes" style="margin-top:.75rem">ملاحظات (اختياري)</label>
                 <input class="input" id="add-notes" placeholder="أي تفاصيل عايز تفتكرها" autocomplete="off" />
               </div>
@@ -974,7 +943,22 @@
         ["مثال: أكلم كومار 9 الصبح", "E.g. Call Kumar at 9 AM"],
         ["اكتب تذكير لليوم", "Write a reminder for today"],
         ["اكتب تذكير على الورقة", "Write a reminder on the note"],
-        ["ضيف التذكير", "Add reminder"]
+        ["ضيف التذكير", "Add reminder"],
+        ["ضيف تذكير — اكتب زي ما بتتكلم ودوس Enter", "Add a reminder — write it like you say it and press Enter"],
+        ["يوم التذكير", "Reminder day"],
+        ["الساعة (اختياري)", "Time (optional)"],
+        ["من غير ساعة", "No time"],
+        ["تذكير لسه", "Reminder still open"],
+        ["تذكير فات وقته", "Past-due reminder"],
+        ["تذكيرات من غير تاريخ", "Reminders with no date"],
+        ["التذكيرات", "Reminders"],
+        ["تذكيرات خلصت", "Completed reminders"],
+        ["أجّل يوم", "Postpone a day"],
+        ["اتأجل يوم ✓", "Postponed a day ✓"],
+        ["اتأجل لبكرة ✓", "Postponed to tomorrow ✓"],
+        ["اليوم ده فاضي. اكتب أول تذكير من فوق ودوس Enter.", "This day is empty. Write the first reminder above and press Enter."],
+        ["اختار يوم التذكير", "Choose the reminder day"],
+        ["اكتب عنوان التذكير الأول", "Write the reminder title first"]
       ];
       var PATTERNS = [
         [/^خلّصت الحدث: /, "Mark event done: "],
@@ -1029,7 +1013,13 @@
         [/(\d+) تذكير/g, "$1 reminder(s)"],
         [/مهام خلصت (\d+)/g, "Tasks done $1"],
         [/اترحّل (\d+) مهمة متأخرة لبكرة/g, "$1 overdue task(s) moved to tomorrow"],
-        [/متأخر (\d+)/g, "Overdue $1"]
+        [/متأخر (\d+)/g, "Overdue $1"],
+        [/تذكيرات اليوم \((\d+) من (\d+) خلصت\):/g, "Today's reminders ($1 of $2 done):"],
+        [/تذكيرات اليوم: مفيش تذكيرات مسجلة لليوم ده\./g, "Today's reminders: none recorded for this day."],
+        [/خلصت النهاردة \((\d+)\):/g, "Finished today ($1):"],
+        [/لسه مفتوح \((\d+)\):/g, "Still open ($1):"],
+        [/بكرة عندك (\d+) تذكير:/g, "Tomorrow you have $1 reminder(s):"],
+        [/اترحّل (\d+) تذكير متأخر لبكرة/g, "$1 overdue reminder(s) moved to tomorrow"]
       ];
       var REVERSE_PATTERNS = [
         [/^Summary — /gm, "ملخص "],
@@ -1047,7 +1037,11 @@
         [/(\d+) task\(s\):/g, "$1 مهمة:"],
         [/(\d+) reminder\(s\):/g, "$1 تذكير:"],
         [/\(urgent\)/g, "(عاجلة)"],
-        [/, and (\d+) more/g, "، وغيرهم $1"]
+        [/, and (\d+) more/g, "، وغيرهم $1"],
+        [/Today's reminders: none recorded for this day\./g, "تذكيرات اليوم: مفيش تذكيرات مسجلة لليوم ده."],
+        [/Finished today \((\d+)\):/g, "خلصت النهاردة ($1):"],
+        [/Still open \((\d+)\):/g, "لسه مفتوح ($1):"],
+        [/Tomorrow you have (\d+) reminder\(s\):/g, "بكرة عندك $1 تذكير:"]
       ];
       function translateString(s) {
         if (!s) return s;
@@ -1213,8 +1207,8 @@
         summaries: {}, notes: {},
         selectedDay: dateKey(now),
         viewYear: now.getFullYear(), viewMonth: now.getMonth(),
-        calOpen: false, kind: "task",
-        addDate: dateKey(now), addTime: "08:00", noDate: false, manual: false,
+        calOpen: false,
+        addDate: dateKey(now), addTime: "", manual: false,
         editingKey: "", editError: "", confirmDelete: "",
         search: "", showDone: false, autoSummaryFor: "",
         notifOpen: false, notifSound: false, notified: {}
@@ -1264,6 +1258,7 @@
           return {
             id: cleanNum(r.id), title: cleanStr(r.title), notes: cleanStr(r.notes),
             remindAt: new Date(r.remindAt).toISOString(), done: r.done === true,
+            priority: r.priority === "urgent" ? "urgent" : "normal",
             completedDay: cleanDate(r.completedDay)
           };
         });
@@ -1274,6 +1269,7 @@
             id: cleanNum(e.id), title: cleanStr(e.title), notes: cleanStr(e.notes),
             date: cleanDate(e.date), startTime: cleanTime(e.startTime), endTime: cleanTime(e.endTime),
             category: CATEGORIES[e.category] ? e.category : "work", done: e.done === true,
+            priority: e.priority === "urgent" ? "urgent" : "normal",
             completedDay: cleanDate(e.completedDay)
           };
         });
@@ -1327,6 +1323,37 @@
       }
       function reminderDay(r) { return dateKey(new Date(r.remindAt)); }
 
+      /* everything is a reminder now: one merged list, whatever array it was saved in */
+      function entryOf(type, item) {
+        var date = type === "task" ? item.dueDate
+          : type === "reminder" ? reminderDay(item) : item.date;
+        var time = type === "reminder"
+          ? pad(new Date(item.remindAt).getHours()) + ":" + pad(new Date(item.remindAt).getMinutes())
+          : type === "event" ? (item.startTime || null) : null;
+        return { type: type, item: item, key: type + "-" + item.id, date: date, time: time };
+      }
+      function allEntries() {
+        return state.tasks.map(function (t) { return entryOf("task", t); })
+          .concat(state.reminders.map(function (r) { return entryOf("reminder", r); }))
+          .concat(state.events.map(function (e) { return entryOf("event", e); }));
+      }
+      function entryLate(en) {
+        if (en.item.done || !en.date) return false;
+        if (en.time) return new Date(en.date + "T" + en.time + ":00") <= now;
+        return en.date < todayKey();
+      }
+      function sortEntries(list) {
+        return list.slice().sort(function (a, b) {
+          if (a.item.done !== b.item.done) return a.item.done ? 1 : -1;
+          var au = a.item.priority === "urgent" ? 0 : 1;
+          var bu = b.item.priority === "urgent" ? 0 : 1;
+          if (au !== bu) return au - bu;
+          if ((a.date || "") !== (b.date || "")) return (a.date || "") < (b.date || "") ? -1 : 1;
+          if ((a.time || "") !== (b.time || "")) return (a.time || "") < (b.time || "") ? -1 : 1;
+          return a.item.id - b.item.id;
+        });
+      }
+
       var toastTimer = null;
       function toast(msg) {
         var el = $("toast");
@@ -1350,26 +1377,22 @@
         }).format(now);
         $("hero-clock").innerHTML = ICONS.clock + "<span>" + kuwaitTime +
           (LANG === "en" ? " · Kuwait" : " · بتوقيت الكويت") + "</span>";
-        var past = state.reminders.filter(function (r) { return !r.done && new Date(r.remindAt) <= now; }).length;
-        var overdue = openTasks().filter(function (t) { return t.dueDate && t.dueDate < today; }).length;
-        var parts = [];
-        if (past) parts.push(LANG === "en" ? past + " reminder(s) past due" : past + " تذكير فات وقته");
-        if (overdue) parts.push(LANG === "en" ? overdue + " overdue task(s)" : overdue + " مهمة متأخرة");
-        $("hero-alert").innerHTML = parts.length
+        var late = allEntries().filter(entryLate).length;
+        $("hero-alert").innerHTML = late
           ? '<div class="hero-alert">' + ICONS.alert + "<span>" +
-            (LANG === "en" ? "Needs attention: " : "محتاج انتباهك: ") + parts.join(" · ") + "</span>" +
-            (overdue ? '<button type="button" class="roll-btn" data-action="roll-overdue">' +
-              (LANG === "en" ? "Move overdue to tomorrow" : "رحّل المتأخر لبكرة") + "</button>" : "") +
-            "</div>"
+            (LANG === "en" ? "Needs attention: " + late + " reminder(s) past due"
+              : "محتاج انتباهك: " + late + " تذكير فات وقته") + "</span>" +
+            '<button type="button" class="roll-btn" data-action="roll-overdue">' +
+            (LANG === "en" ? "Move overdue to tomorrow" : "رحّل المتأخر لبكرة") + "</button></div>"
           : "";
       }
 
       /* ---------- calendar ---------- */
       function cellInfo(key) {
+        var day = allEntries().filter(function (en) { return en.date === key && !en.item.done; });
         return {
-          events: state.events.filter(function (e) { return e.date === key; }),
-          openTasks: openTasks().filter(function (t) { return t.dueDate === key; }).length,
-          reminders: state.reminders.filter(function (r) { return !r.done && reminderDay(r) === key; }).length,
+          open: day.length,
+          late: day.filter(entryLate).length,
           hasSummary: Boolean(state.summaries[key])
         };
       }
@@ -1398,15 +1421,14 @@
           var isToday = key === today;
           var isSel = key === state.selectedDay;
           var label = [dayFmt.format(d),
-            info.events.length ? info.events.length + " حدث" : "",
-            info.openTasks ? info.openTasks + " مهمة مفتوحة" : "",
-            info.reminders ? info.reminders + " تذكير" : "",
+            info.open ? info.open + " تذكير لسه" : "",
+            info.late ? info.late + " تذكير فات وقته" : "",
             info.hasSummary ? "فيه ملخص" : ""].filter(Boolean).join("، ");
-          var dots = info.events.slice(0, 3).map(function (e) {
-            return '<span class="dot" style="background:' + (isSel ? "#fff" : CATEGORIES[e.category].color) + '"></span>';
-          }).join("");
-          if (info.openTasks) dots += '<span class="dot dot-task"' + (isSel ? ' style="background:#fff"' : "") + "></span>";
-          if (info.reminders) dots += '<span class="dot dot-rem"' + (isSel ? ' style="background:#fff"' : "") + "></span>";
+          var dots = "";
+          for (var k = 0; k < Math.min(info.open, 3); k++) {
+            dots += '<span class="dot ' + (info.late ? "dot-late" : "dot-rem") + '"' +
+              (isSel ? ' style="background:#fff"' : "") + "></span>";
+          }
           html += '<button type="button" class="day-cell' + (inMonth ? "" : " out") +
             (isToday ? " today" : "") + (isSel ? " selected" : "") +
             '" data-action="select-day" data-key="' + key + '" aria-label="' + esc(label) +
@@ -1437,87 +1459,50 @@
           '<button type="button" class="accent-btn" style="margin-top:0" data-action="edit-save" data-key="' + key + '">حفظ</button>' +
           '<button type="button" class="small-btn" data-action="edit-cancel">إلغاء</button></div></li>';
       }
-      function catOptions(selected) {
-        return Object.keys(CATEGORIES).map(function (k) {
-          return '<option value="' + k + '"' + (k === selected ? " selected" : "") + ">" + CATEGORIES[k].label + "</option>";
-        }).join("");
-      }
-      function priorityOptions(selected) {
-        return '<option value="normal"' + (selected === "normal" ? " selected" : "") + '>عادية</option>' +
-          '<option value="urgent"' + (selected === "urgent" ? " selected" : "") + ">عاجلة</option>";
-      }
-
-      function renderEvent(ev) {
-        var key = "event-" + ev.id, today = todayKey();
+      function renderItem(en) {
+        var item = en.item, key = en.key, today = todayKey();
         if (state.editingKey === key) {
-          return editShell(key, "عنوان الحدث", ev.title,
+          var endField = en.type === "event" && item.endTime
+            ? '<div><label class="label" for="edit-end-' + key + '">للساعة (اختياري)</label>' +
+              '<input class="input" id="edit-end-' + key + '" type="time" value="' + item.endTime + '" /></div>'
+            : "";
+          return editShell(key, "عنوان التذكير", item.title,
             '<div class="grid2">' +
-            '<div><label class="label" for="edit-date-' + key + '">اليوم</label><input class="input" id="edit-date-' + key + '" type="date" value="' + ev.date + '" /></div>' +
-            '<div><label class="label" for="edit-cat-' + key + '">النوع</label><select class="input" id="edit-cat-' + key + '">' + catOptions(ev.category) + "</select></div>" +
-            '<div><label class="label" for="edit-start-' + key + '">من الساعة</label><input class="input" id="edit-start-' + key + '" type="time" value="' + (ev.startTime || "") + '" /></div>' +
-            '<div><label class="label" for="edit-end-' + key + '">للساعة</label><input class="input" id="edit-end-' + key + '" type="time" value="' + (ev.endTime || "") + '" /></div></div>',
-            ev.notes);
+            '<div><label class="label" for="edit-date-' + key + '">اليوم</label><input class="input" id="edit-date-' + key + '" type="date" value="' + (en.date || "") + '" /></div>' +
+            '<div><label class="label" for="edit-time-' + key + '">الساعة (اختياري)</label><input class="input" id="edit-time-' + key + '" type="time" value="' + (en.time || "") + '" /></div>' +
+            '<div><label class="label" for="edit-priority-' + key + '">الأولوية</label><select class="input" id="edit-priority-' + key + '">' + priorityOptions(item.priority) + "</select></div>" +
+            endField + "</div>",
+            item.notes);
         }
-        var cat = CATEGORIES[ev.category];
-        return '<li class="item"><span class="cat-dot" style="background:' + cat.color + '"></span><div class="body">' +
-          '<p class="title' + (ev.done ? " done" : "") + '">' + esc(ev.title) +
-          '<span class="badge" style="background:' + cat.color + '">' + cat.label + "</span></p>" +
-          (ev.notes ? '<p class="notes">' + esc(ev.notes) + "</p>" : "") +
-          '<p class="when">' + dayName(ev.date, today) + " · " + dayShortFmt.format(keyToDate(ev.date)) +
-          (ev.startTime ? " · " + fmtClock(ev.startTime) + (ev.endTime ? " – " + fmtClock(ev.endTime) : "") : " · طول اليوم") + "</p></div>" +
-          '<div class="actions">' +
-          '<button type="button" class="small-btn" data-action="toggle-done" data-key="' + key + '" aria-label="' + (ev.done ? "رجّع الحدث: " : "خلّصت الحدث: ") + esc(ev.title) + '">' + (ev.done ? "رجّعه" : "خلّصته") + "</button>" +
-          '<button type="button" class="small-btn" data-action="edit" data-key="' + key + '" aria-label="عدّل الحدث: ' + esc(ev.title) + '">تعديل</button>' +
-          deleteButtons(key) + "</div></li>";
-      }
-
-      function renderTask(task) {
-        var key = "task-" + task.id, today = todayKey();
-        if (state.editingKey === key) {
-          return editShell(key, "عنوان المهمة", task.title,
-            '<div class="grid2">' +
-            '<div><label class="label" for="edit-date-' + key + '">اليوم</label><input class="input" id="edit-date-' + key + '" type="date" value="' + (task.dueDate || "") + '" /></div>' +
-            '<div><label class="label" for="edit-priority-' + key + '">الأولوية</label><select class="input" id="edit-priority-' + key + '">' + priorityOptions(task.priority) + "</select></div></div>",
-            task.notes);
+        var late = entryLate(en);
+        var urgent = item.priority === "urgent" && !item.done;
+        var whenText;
+        if (!en.date) whenText = L("من غير تاريخ", "No date");
+        else if (en.time) {
+          whenText = dayName(en.date, today) + " · " + dayShortFmt.format(keyToDate(en.date)) +
+            " · " + fmtClock(en.time) +
+            (en.type === "event" && item.endTime ? " – " + fmtClock(item.endTime) : "") +
+            " · " + relativeTime(en.date + "T" + en.time + ":00", now) +
+            (late ? " · " + L("فات وقته", "Past due") : "");
+        } else {
+          whenText = dueLabel(en.date, today) + (late ? " · " + L("فات وقته", "Past due") : "");
         }
-        var overdue = !task.done && task.dueDate && task.dueDate < today;
-        return '<li class="item' + (task.priority === "urgent" && !task.done ? " urgent" : "") + '"><div class="body">' +
-          '<p class="title' + (task.done ? " done" : "") + '">' + esc(task.title) +
-          (task.priority === "urgent" && !task.done ? '<span class="badge badge-urgent">عاجلة</span>' : "") + "</p>" +
-          (task.notes ? '<p class="notes">' + esc(task.notes) + "</p>" : "") +
-          '<p class="when' + (overdue ? " overdue" : "") + '">' + (task.dueDate ? dueLabel(task.dueDate, today) : "من غير تاريخ") +
-          (task.done && task.completedDay ? " · " + L("تمت ", "Done ") + dayShortFmt.format(keyToDate(task.completedDay)) : "") +
-          "</p></div>" +
-          '<div class="actions">' +
-          (task.done
-            ? '<button type="button" class="small-btn" data-action="toggle-done" data-key="' + key + '" aria-label="رجّع المهمة: ' + esc(task.title) + '">رجّعها</button>'
-            : '<button type="button" class="done-btn" data-action="toggle-done" data-key="' + key + '" aria-label="تمت: ' + esc(task.title) + '">تمت ✓</button>') +
-          (!task.done ? '<button type="button" class="small-btn" data-action="postpone-task" data-key="' + key + '" aria-label="أجّل لبكرة: ' + esc(task.title) + '">أجّل لبكرة</button>' : "") +
-          '<button type="button" class="small-btn" data-action="edit" data-key="' + key + '" aria-label="عدّل: ' + esc(task.title) + '">تعديل</button>' +
-          deleteButtons(key) + "</div></li>";
-      }
-
-      function renderReminder(rem) {
-        var key = "reminder-" + rem.id, today = todayKey();
-        var when = new Date(rem.remindAt);
-        if (state.editingKey === key) {
-          return editShell(key, "عنوان التذكير", rem.title,
-            '<div class="grid2">' +
-            '<div><label class="label" for="edit-date-' + key + '">اليوم</label><input class="input" id="edit-date-' + key + '" type="date" value="' + dateKey(when) + '" /></div>' +
-            '<div><label class="label" for="edit-time-' + key + '">الساعة</label><input class="input" id="edit-time-' + key + '" type="time" value="' + pad(when.getHours()) + ":" + pad(when.getMinutes()) + '" /></div></div>',
-            rem.notes);
+        if (item.done && item.completedDay) {
+          whenText += " · " + L("تمت ", "Done ") + dayShortFmt.format(keyToDate(item.completedDay));
         }
-        var past = !rem.done && when <= now;
-        return '<li class="item' + (past ? " past" : "") + '"><span class="bell' + (past ? " past" : "") + '">' + ICONS.bell + '</span><div class="body">' +
-          '<p class="title' + (rem.done ? " done" : "") + '">' + esc(rem.title) + "</p>" +
-          (rem.notes ? '<p class="notes">' + esc(rem.notes) + "</p>" : "") +
-          '<p class="when' + (past ? " past" : "") + '">' + dayName(dateKey(when), today) + " · " +
-          dayShortFmt.format(when) + " · " + timeFmt.format(when) + " · " + relativeTime(rem.remindAt, now) +
-          (past ? " · فات وقته" : "") + "</p></div>" +
+        var postponeLabel = en.date && en.date > today ? "أجّل يوم" : "أجّل لبكرة";
+        return '<li class="item' + (late ? " past" : "") + (urgent ? " urgent" : "") + '">' +
+          '<span class="bell' + (late ? " past" : "") + '">' + ICONS.bell + '</span><div class="body">' +
+          '<p class="title' + (item.done ? " done" : "") + '">' + esc(item.title) +
+          (urgent ? '<span class="badge badge-urgent">عاجلة</span>' : "") + "</p>" +
+          (item.notes ? '<p class="notes">' + esc(item.notes) + "</p>" : "") +
+          '<p class="when' + (late ? " past" : "") + '">' + whenText + "</p></div>" +
           '<div class="actions">' +
-          '<button type="button" class="small-btn" data-action="toggle-done" data-key="' + key + '" aria-label="' + (rem.done ? "رجّع التذكير: " : "خلّصت التذكير: ") + esc(rem.title) + '">' + (rem.done ? "رجّعه" : "خلّصته") + "</button>" +
-          (!rem.done ? '<button type="button" class="small-btn" data-action="postpone-reminder" data-key="' + key + '" aria-label="أجّل ساعة: ' + esc(rem.title) + '">أجّل ساعة</button>' : "") +
-          '<button type="button" class="small-btn" data-action="edit" data-key="' + key + '" aria-label="عدّل التذكير: ' + esc(rem.title) + '">تعديل</button>' +
+          (item.done
+            ? '<button type="button" class="small-btn" data-action="toggle-done" data-key="' + key + '" aria-label="رجّع التذكير: ' + esc(item.title) + '">رجّعها</button>'
+            : '<button type="button" class="done-btn" data-action="toggle-done" data-key="' + key + '" aria-label="تمت: ' + esc(item.title) + '">تمت ✓</button>') +
+          (!item.done ? '<button type="button" class="small-btn" data-action="postpone" data-key="' + key + '" aria-label="' + postponeLabel + ': ' + esc(item.title) + '">' + postponeLabel + "</button>" : "") +
+          '<button type="button" class="small-btn" data-action="edit" data-key="' + key + '" aria-label="عدّل التذكير: ' + esc(item.title) + '">تعديل</button>' +
           deleteButtons(key) + "</div></li>";
       }
 
@@ -1535,48 +1520,47 @@
       }
       function generateSummary(date) {
         var tomorrow = addDaysKey(date, 1);
-        var dayEvents = state.events.filter(function (e) { return e.date === date; });
-        var dayTasks = state.tasks.filter(function (t) { return t.dueDate === date; });
-        var doneToday = state.tasks.filter(function (t) { return t.done && t.completedDay === date; });
-        var openDay = dayTasks.filter(function (t) { return !t.done; });
-        var overdue = openTasks().filter(function (t) { return t.dueDate && t.dueDate < date; });
-        var dayRems = state.reminders.filter(function (r) { return reminderDay(r) === date; });
-        var tomEvents = state.events.filter(function (e) { return e.date === tomorrow; });
-        var tomTasks = openTasks().filter(function (t) { return t.dueDate === tomorrow; });
-        var tomRems = state.reminders.filter(function (r) { return !r.done && reminderDay(r) === tomorrow; });
+        var entries = allEntries();
+        var dayEntries = sortEntries(entries.filter(function (en) { return en.date === date; }));
+        var doneDay = dayEntries.filter(function (en) { return en.item.done; });
+        var openDay = dayEntries.filter(function (en) { return !en.item.done; });
+        var doneTodayElse = entries.filter(function (en) {
+          return en.item.done && en.item.completedDay === date && en.date !== date;
+        });
+        var overdue = sortEntries(entries.filter(function (en) {
+          return !en.item.done && en.date && en.date < date;
+        }));
+        var tomEntries = sortEntries(entries.filter(function (en) {
+          return !en.item.done && en.date === tomorrow;
+        }));
         var stats = {
-          events: dayEvents.length,
-          eventsDone: dayEvents.filter(function (e) { return e.done; }).length,
-          tasksDone: doneToday.length,
-          overdue: overdue.length,
-          remindersDone: dayRems.filter(function (r) { return r.done; }).length,
-          remindersTotal: dayRems.length
+          total: dayEntries.length, done: doneDay.length,
+          doneToday: doneDay.filter(function (en) { return en.item.completedDay === date; }).length + doneTodayElse.length,
+          late: overdue.length
         };
+        function entryTitle(en) {
+          return en.item.title + (en.time ? " (" + fmtClock(en.time) + ")" : "") +
+            (en.item.priority === "urgent" && !en.item.done ? " (عاجلة)" : "") +
+            (en.item.done ? " ✓" : "");
+        }
         var lines = [];
         var nameFmt = new Intl.DateTimeFormat(LANG === "en" ? "en-GB" : "ar-EG-u-nu-latn", { weekday: "long", day: "numeric", month: "long" });
         lines.push("ملخص " + nameFmt.format(keyToDate(date)));
-        if (dayEvents.length) {
-          lines.push("أحداث اليوم (" + stats.eventsDone + " من " + stats.events + " خلصت): " +
-            listTitles(dayEvents.map(function (e) {
-              return e.title + (e.startTime ? " (" + fmtClock(e.startTime) + ")" : "") + (e.done ? " ✓" : "");
-            })));
-        } else lines.push("أحداث اليوم: مفيش أحداث مسجلة.");
-        if (doneToday.length) lines.push("مهام خلصت النهاردة (" + doneToday.length + "): " + listTitles(doneToday.map(function (t) { return t.title; })));
-        if (openDay.length) lines.push("لسه مفتوح من مهام النهاردة (" + openDay.length + "): " +
-          listTitles(openDay.map(function (t) { return t.title + (t.priority === "urgent" ? " (عاجلة)" : ""); })));
-        if (!dayTasks.length && !doneToday.length) lines.push("مهام النهاردة: مفيش مهام مسجلة لليوم ده.");
-        if (overdue.length) lines.push("متأخر من قبل (" + overdue.length + "): " + listTitles(overdue.map(function (t) { return t.title; })));
-        if (dayRems.length) lines.push("تذكيرات اليوم (" + stats.remindersDone + " من " + stats.remindersTotal + " خلصت): " +
-          listTitles(dayRems.map(function (r) {
-            return r.title + " (" + timeFmt.format(new Date(r.remindAt)) + ")" + (r.done ? " ✓" : "");
-          })));
+        if (dayEntries.length) {
+          lines.push("تذكيرات اليوم (" + stats.done + " من " + stats.total + " خلصت): " +
+            listTitles(dayEntries.map(entryTitle)));
+        } else lines.push("تذكيرات اليوم: مفيش تذكيرات مسجلة لليوم ده.");
+        if (doneTodayElse.length) lines.push("خلصت النهاردة (" + doneTodayElse.length + "): " +
+          listTitles(doneTodayElse.map(function (en) { return en.item.title; })));
+        if (openDay.length) lines.push("لسه مفتوح (" + openDay.length + "): " +
+          listTitles(openDay.map(entryTitle)));
+        if (overdue.length) lines.push("متأخر من قبل (" + overdue.length + "): " +
+          listTitles(overdue.map(function (en) { return en.item.title; })));
         var note = state.notes[date] || "";
         if (note) lines.push("ملاحظتك عن اليوم: " + note);
-        var tomParts = [];
-        if (tomEvents.length) tomParts.push(tomEvents.length + " حدث: " + listTitles(tomEvents.map(function (e) { return e.title; }), 4));
-        if (tomTasks.length) tomParts.push(tomTasks.length + " مهمة: " + listTitles(tomTasks.map(function (t) { return t.title; }), 4));
-        if (tomRems.length) tomParts.push(tomRems.length + " تذكير: " + listTitles(tomRems.map(function (r) { return r.title; }), 4));
-        lines.push(tomParts.length ? "بكرة عندك: " + tomParts.join(" · ") : "بكرة: مفيش حاجة مسجلة لحد دلوقتي.");
+        lines.push(tomEntries.length
+          ? "بكرة عندك " + tomEntries.length + " تذكير: " + listTitles(tomEntries.map(entryTitle), 4)
+          : "بكرة: مفيش حاجة مسجلة لحد دلوقتي.");
         state.summaries[date] = { summary: LANG === "en" ? translateString(lines.join("\n")) : lines.join("\n"), stats: stats, generatedAt: new Date().toISOString() };
       }
 
@@ -1609,13 +1593,16 @@
         var today = todayKey();
         var sel = state.selectedDay;
         var sum = state.summaries[sel];
+        if (sum && (!sum.stats || typeof sum.stats.total !== "number")) {
+          generateSummary(sel);
+          sum = state.summaries[sel];
+        }
         if (sum) {
           var st = sum.stats || {};
           var statsHtml = '<div class="summary-stats">' +
-            "<span>" + L("أحداث", "Events") + " <b>" + (st.eventsDone || 0) + "/" + (st.events || 0) + "</b></span>" +
-            "<span>" + L("مهام خلصت", "Tasks done") + " <b>" + (st.tasksDone || 0) + "</b></span>" +
-            "<span>" + L("متأخر", "Overdue") + " <b>" + (st.overdue || 0) + "</b></span>" +
-            "<span>" + L("تذكيرات", "Reminders") + " <b>" + (st.remindersDone || 0) + "/" + (st.remindersTotal || 0) + "</b></span>" +
+            "<span>" + L("التذكيرات", "Reminders") + " <b>" + (st.done || 0) + "/" + (st.total || 0) + "</b></span>" +
+            "<span>" + L("خلصت النهاردة", "Finished today") + " <b>" + (st.doneToday || 0) + "</b></span>" +
+            "<span>" + L("متأخر", "Overdue") + " <b>" + (st.late || 0) + "</b></span>" +
             "</div>";
           $("day-summary").innerHTML =
             '<div class="summary-box"><div class="summary-head">' +
@@ -1638,26 +1625,26 @@
       function renderDay() {
         var today = todayKey(), sel = state.selectedDay;
         $("day-title").textContent = dayName(sel, today) + " · " + dayFmt.format(keyToDate(sel));
-        var dayTasks = sortTasks(state.tasks.filter(function (t) { return t.dueDate === sel; }));
-        var dayEvents = state.events.filter(function (e) { return e.date === sel; })
-          .sort(function (a, b) { return (a.startTime || "") < (b.startTime || "") ? -1 : (a.startTime || "") > (b.startTime || "") ? 1 : a.id - b.id; });
-        var dayRems = state.reminders.filter(function (r) { return reminderDay(r) === sel; });
+        var entries = allEntries();
+        var dayEntries = sortEntries(entries.filter(function (en) { return en.date === sel; }));
         $("day-lists").innerHTML =
-          groupHtml("مهام اليوم", dayTasks.map(renderTask).join(""), dayTasks.length) +
-          groupHtml("أحداث اليوم", dayEvents.map(renderEvent).join(""), dayEvents.length) +
-          groupHtml("تذكيرات اليوم", dayRems.map(renderReminder).join(""), dayRems.length);
+          groupHtml("التذكيرات", dayEntries.map(renderItem).join(""), dayEntries.length);
 
         renderSummary();
 
         var extra = "";
         if (sel === today) {
-          var overdue = sortTasks(openTasks().filter(function (t) { return t.dueDate && t.dueDate < today; }));
-          var noDate = sortTasks(openTasks().filter(function (t) { return !t.dueDate; }));
-          extra += groupHtml("متأخرة من قبل", overdue.map(renderTask).join(""), overdue.length);
-          extra += groupHtml("مهام من غير تاريخ", noDate.map(renderTask).join(""), noDate.length);
+          var overdue = sortEntries(entries.filter(function (en) {
+            return !en.item.done && en.date && en.date < today;
+          }));
+          var noDate = sortEntries(entries.filter(function (en) {
+            return !en.item.done && !en.date;
+          }));
+          extra += groupHtml("متأخرة من قبل", overdue.map(renderItem).join(""), overdue.length);
+          extra += groupHtml("تذكيرات من غير تاريخ", noDate.map(renderItem).join(""), noDate.length);
         }
-        if (!dayEvents.length && !dayTasks.length && !dayRems.length) {
-          extra += '<p class="empty-day">اليوم ده فاضي. ضيف أول حاجة من فوق.</p>';
+        if (!dayEntries.length) {
+          extra += '<p class="empty-day">اليوم ده فاضي. اكتب أول تذكير من فوق ودوس Enter.</p>';
         }
         $("day-extra").innerHTML = extra;
 
@@ -1724,11 +1711,11 @@
           .replace(/[۰-۹]/g, function (c) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(c); })
           .replace(/\s+/g, " ").trim();
         var out = {
-          title: "", kind: "task", date: state.selectedDay, time: null,
-          priority: "normal", category: "work",
+          title: "", date: state.selectedDay, time: null,
+          priority: "normal",
           explicitDay: false, explicitTime: false, defaultTime: false, past: false
         };
-        var explicitKind = "", dateSource = "", weekdayDiff = null, weekdayNext = false;
+        var explicitReminder = false, dateSource = "", weekdayDiff = null, weekdayNext = false;
         function strip(rx, onMatch) {
           var m = text.match(rx);
           if (m) { if (onMatch) onMatch(m); text = text.replace(rx, " ").replace(/\s+/g, " ").trim(); }
@@ -1743,19 +1730,13 @@
         strip(boundaryRx("عاجلة|عاجل|مستعجلة|مستعجل|ضرورية|ضروري"), function () { out.priority = "urgent"; });
         /* explicit kind words */
         strip(boundaryRx("(?:فكّرني|فكرني|ذكّرني|ذكرني|نبّهني|نبهني)(?:\\s+(?:أني|إني|اني|إنى))?"),
-          function () { explicitKind = "reminder"; });
+          function () { explicitReminder = true; });
         if (/^(?:تذكير|reminder)\s*[:：]?\s+/.test(text)) {
-          explicitKind = "reminder";
+          explicitReminder = true;
           text = text.replace(/^(?:تذكير|reminder)\s*[:：]?\s+/, "");
         }
-        if (/^(?:مهمة|مهمه|task)\s*[:：]?\s+/.test(text)) {
-          explicitKind = explicitKind || "task";
-          text = text.replace(/^(?:مهمة|مهمه|task)\s*[:：]?\s+/, "");
-        }
-        if (/^(?:حدث|event)\s*[:：]?\s+/.test(text)) {
-          explicitKind = "event";
-          text = text.replace(/^(?:حدث|event)\s*[:：]?\s+/, "");
-        }
+        /* old type words are just dropped: everything is a reminder */
+        text = text.replace(/^(?:مهمة|مهمه|task|حدث|event)\s*[:：]?\s+/, "");
         /* «بعد ساعة / بعد نص ساعة / بعد 30 دقيقة» */
         var relDone = strip(boundaryRx("بعد\\s+(نص ساعة|نصف ساعة|ساعتين|ساعة|ساعه|(\\d{1,3})\\s*(?:دقيقة|دقائق|دقايق)|(\\d{1,2})\\s*(?:ساعة|ساعات|ساعه))"),
           function (m) {
@@ -1859,17 +1840,13 @@
             if (out.time) out.explicitTime = true;
           });
         }
-        /* event-flavoured words stay in the title */
-        var eventWord = /(?:^|\s)(اجتماع|مقابلة|زيارة|ميتنج)(?=$|\s)/.test(text);
-        if (/اجتماع|مقابلة|ميتنج/.test(text)) out.category = "meeting";
-        else if (/مكالمة|اتصال/.test(text)) out.category = "call";
-        out.kind = explicitKind || (eventWord ? "event" : out.explicitTime ? "reminder" : "task");
+        /* words like اجتماع / زيارة stay in the title, as part of the reminder */
         /* «يوم الأربع» said on Wednesday after the time has passed means next Wednesday */
         if (dateSource === "weekday" && weekdayDiff === 0 && !weekdayNext && out.time &&
             new Date(out.date + "T" + out.time + ":00") <= now) {
           out.date = addDaysKey(out.date, 7);
         }
-        if (out.kind === "reminder" && !out.time) { out.time = "08:00"; out.defaultTime = true; }
+        if (explicitReminder && !out.time) { out.time = "08:00"; out.defaultTime = true; }
         if (out.time && new Date(out.date + "T" + out.time + ":00") <= now) out.past = true;
         /* clean the remaining title */
         text = text
@@ -1885,9 +1862,6 @@
       }
       /* quick-parse:end */
 
-      function quickKindLabel(kind) {
-        return kind === "event" ? L("حدث", "Event") : kind === "reminder" ? L("تذكير", "Reminder") : L("مهمة", "Task");
-      }
       function renderQuickPreview() {
         var box = $("quick-preview");
         var raw = $("add-title").value.trim();
@@ -1898,14 +1872,14 @@
         if (state.manual) {
           chips += '<span class="qp-chip warn">' + L("بالإعدادات اليدوية اللي تحت", "Using the manual settings below") + "</span>";
         } else {
-          chips += '<span class="qp-chip">' + quickKindLabel(p.kind) + "</span>";
+          chips += '<span class="qp-chip">' + L("تذكير", "Reminder") + "</span>";
           chips += '<span class="qp-chip">' + dayName(p.date, today) + " · " +
             dayShortFmt.format(keyToDate(p.date)) + "</span>";
-          if (p.time && p.kind !== "task") {
-            chips += '<span class="qp-chip">' + L("الساعة ", "") + fmtClock(p.time) +
-              (p.defaultTime ? L(" (افتراضي)", " (default)") : "") + "</span>";
-          }
-          if (p.priority === "urgent" && p.kind === "task") {
+          chips += p.time
+            ? '<span class="qp-chip">' + L("الساعة ", "") + fmtClock(p.time) +
+              (p.defaultTime ? L(" (افتراضي)", " (default)") : "") + "</span>"
+            : '<span class="qp-chip">' + L("من غير ساعة", "No time") + "</span>";
+          if (p.priority === "urgent") {
             chips += '<span class="qp-chip urgent">' + L("عاجلة", "Urgent") + "</span>";
           }
           if (p.past) chips += '<span class="qp-chip warn">' + L("الوقت ده عدى", "That time has passed") + "</span>";
@@ -1928,14 +1902,10 @@
         }
         if (!state.manual) {
           var p = parseQuick(raw);
-          state.kind = p.kind;
           state.addDate = p.date;
-          state.noDate = false;
-          state.addTime = p.time || "08:00";
+          state.addTime = p.time || "";
           $("add-remind-time").value = state.addTime;
-          $("add-start").value = p.kind === "event" && p.time ? p.time : "";
           $("add-priority").value = p.priority;
-          $("add-category").value = p.category;
           renderAddForm();
         }
         renderQuickPreview();
@@ -1943,31 +1913,13 @@
 
       /* ---------- add form ---------- */
       function renderAddForm() {
-        var tabs = [
-          { value: "event", label: "حدث", icon: ICONS.calendar },
-          { value: "task", label: "مهمة", icon: ICONS.check },
-          { value: "reminder", label: "تذكير", icon: ICONS.bell }
-        ];
-        $("add-tabs").innerHTML = tabs.map(function (t) {
-          return '<button type="button" class="tab' + (state.kind === t.value ? " active" : "") +
-            '" data-action="tab" data-value="' + t.value + '" aria-pressed="' + (state.kind === t.value) + '">' +
-            t.icon + " " + t.label + "</button>";
-        }).join("");
-
-        $("add-date-label").textContent = state.kind === "reminder" ? "التذكير يروح ليوم"
-          : state.kind === "event" ? "يوم الحدث" : "يوم المهمة";
-        $("add-category-wrap").hidden = state.kind !== "event";
-        $("add-priority-wrap").hidden = state.kind !== "task";
-        $("add-remind-wrap").hidden = state.kind !== "reminder";
-        $("add-event-times").hidden = state.kind !== "event";
-        $("add-time-chips").hidden = state.kind !== "reminder";
         var moreBox = $("add-more");
         $("add-more-toggle").textContent = moreBox.hidden
           ? L("أعدّل اليوم والساعة بنفسي", "Set the day and time myself")
           : L("اخفي التعديل اليدوي", "Hide manual settings");
         $("add-more-toggle").setAttribute("aria-expanded", String(!moreBox.hidden));
         var remindInput = $("add-remind-time");
-        if (document.activeElement !== remindInput) remindInput.value = state.addTime || "08:00";
+        if (document.activeElement !== remindInput) remindInput.value = state.addTime || "";
 
         var today = todayKey();
         var chips = [
@@ -1976,26 +1928,21 @@
           { label: "بعد بكرة", value: addDaysKey(today, 2) },
           { label: "اليوم المختار (" + dayShortFmt.format(keyToDate(state.selectedDay)) + ")", value: state.selectedDay }
         ];
-        var html = chips.map(function (c) {
-          return chipHtml(c.label, c.value, !state.noDate && state.addDate === c.value, "add-chip");
+        $("add-chips").innerHTML = chips.map(function (c) {
+          return chipHtml(c.label, c.value, state.addDate === c.value, "add-chip");
         }).join("");
-        if (state.kind === "task") {
-          html += '<button type="button" class="chip' + (state.noDate ? " active" : "") +
-            '" data-action="add-nodate" aria-pressed="' + state.noDate + '">من غير تاريخ</button>';
-        }
-        $("add-chips").innerHTML = html;
         var dateInput = $("add-date");
-        dateInput.disabled = state.noDate;
-        if (document.activeElement !== dateInput) dateInput.value = state.noDate ? "" : state.addDate;
+        if (document.activeElement !== dateInput) dateInput.value = state.addDate || "";
 
         var timeChips = [
+          { label: "من غير ساعة", value: "" },
           { label: "8 الصبح", value: "08:00" },
           { label: "12 الضهر", value: "12:00" },
           { label: "3 العصر", value: "15:00" },
           { label: "8 بالليل", value: "20:00" }
         ];
         $("add-time-chips").innerHTML = timeChips.map(function (c) {
-          return chipHtml(c.label, c.value, $("add-remind-time").value === c.value, "time-chip");
+          return chipHtml(c.label, c.value, (state.addTime || "") === c.value, "time-chip");
         }).join("");
       }
 
@@ -2075,9 +2022,7 @@
         var cap = 60;
         var shown = entries.slice(0, cap);
         var typeLabel = function (type) {
-          return type === "task" ? L("مهمة", "Task")
-            : type === "reminder" ? L("تذكير", "Reminder")
-            : type === "event" ? L("حدث", "Event") : L("ملاحظة يوم", "Day note");
+          return type === "note" ? L("ملاحظة يوم", "Day note") : "";
         };
         var rows = shown.map(function (e) {
           var whenParts = [];
@@ -2101,7 +2046,7 @@
             '<div class="hist-body"><p class="hist-title user-text">' + esc(e.title) + "</p>" +
             (e.notes ? '<p class="hist-when user-text">' + esc(e.notes) + "</p>" : "") +
             '<p class="hist-when">' + whenParts.join(" · ") + "</p></div>" +
-            '<span class="hist-chip type">' + typeLabel(e.type) + "</span>" + status +
+            (typeLabel(e.type) ? '<span class="hist-chip type">' + typeLabel(e.type) + "</span>" : "") + status +
             (e.dueDate
               ? '<button type="button" class="small-btn" data-action="alert-go" data-key="' + e.dueDate + '">' +
                 L("افتح يومها", "Open its day") + "</button>"
@@ -2124,20 +2069,15 @@
             : "");
       }
       function renderDone() {
-        var doneTasks = state.tasks.filter(function (t) { return t.done; });
-        var doneRems = state.reminders.filter(function (r) { return r.done; });
-        var doneEvents = state.events.filter(function (e) { return e.done; });
-        var total = doneTasks.length + doneRems.length + doneEvents.length;
+        var done = sortEntries(allEntries().filter(function (en) { return en.item.done; }));
         var box = $("done-section");
-        if (!total) { box.hidden = true; box.innerHTML = ""; return; }
+        if (!done.length) { box.hidden = true; box.innerHTML = ""; return; }
         box.hidden = false;
         box.innerHTML = '<button type="button" class="small-btn" data-action="done-toggle" aria-expanded="' + state.showDone + '">' +
-          (state.showDone ? "اخفي اللي خلص" : "شوف اللي خلص") + " (" + total + ")</button>" +
+          (state.showDone ? "اخفي اللي خلص" : "شوف اللي خلص") + " (" + done.length + ")</button>" +
           (state.showDone
             ? '<div class="card">' +
-              groupHtml("أحداث خلصت", doneEvents.map(renderEvent).join(""), doneEvents.length) +
-              groupHtml("مهام خلصت", doneTasks.map(renderTask).join(""), doneTasks.length) +
-              groupHtml("تذكيرات خلصت", doneRems.map(renderReminder).join(""), doneRems.length) +
+              groupHtml("تذكيرات خلصت", done.map(renderItem).join(""), done.length) +
               "</div>"
             : "");
       }
@@ -2145,21 +2085,12 @@
       /* ---------- notification center ---------- */
       function L(ar, en) { return LANG === "en" ? en : ar; }
       function alertItems() {
-        var today = todayKey();
         var items = [];
-        state.reminders.filter(function (r) { return !r.done && new Date(r.remindAt) <= now; })
-          .sort(function (a, b) { return a.remindAt < b.remindAt ? -1 : 1; })
-          .forEach(function (r) {
-            items.push({ kind: "danger", icon: ICONS.bell, day: reminderDay(r),
-              text: L("تذكير فات وقته: ", "Past-due reminder: "), title: r.title,
-              when: relativeTime(r.remindAt, now) });
-          });
-        sortTasks(openTasks().filter(function (t) { return t.dueDate && t.dueDate < today; }))
-          .forEach(function (t) {
-            items.push({ kind: "warn", icon: ICONS.alert, day: t.dueDate,
-              text: L("مهمة متأخرة: ", "Overdue task: "), title: t.title,
-              when: dueLabel(t.dueDate, today) });
-          });
+        sortEntries(allEntries().filter(entryLate)).forEach(function (en) {
+          items.push({ kind: "danger", icon: ICONS.bell, day: en.date,
+            text: L("تذكير فات وقته: ", "Past-due reminder: "), title: en.item.title,
+            when: en.time ? relativeTime(en.date + "T" + en.time + ":00", now) : dueLabel(en.date, todayKey()) });
+        });
         state.reminders.filter(function (r) {
           var diff = new Date(r.remindAt) - now;
           return !r.done && diff > 0 && diff <= 3600000;
@@ -2283,32 +2214,30 @@
       function renderSticky() {
         var today = todayKey();
         $("sticky-date").textContent = dayShortFmt.format(keyToDate(today));
-        var rows = state.reminders.filter(function (r) {
-          return reminderDay(r) === today || (!r.done && reminderDay(r) < today);
-        }).sort(function (a, b) {
-          if (a.done !== b.done) return a.done ? 1 : -1;
-          return a.remindAt < b.remindAt ? -1 : a.remindAt > b.remindAt ? 1 : a.id - b.id;
-        });
+        var rows = sortEntries(allEntries().filter(function (en) {
+          return en.date === today || (!en.item.done && en.date && en.date < today);
+        }));
         if (!rows.length) {
           $("sticky-list").innerHTML = '<p class="sticky-empty">' +
-            L("مفيش تذكيرات النهاردة. اكتب أول واحدة تحت على الورقة.",
-              "No reminders today. Write the first one on the note below.") + "</p>";
+            L("مفيش تذكيرات النهاردة. اكتب أول واحدة تحت على الورقة ودوس Enter.",
+              "No reminders today. Write the first one on the note below and press Enter.") + "</p>";
           return;
         }
         var cap = 8;
         var shown = rows.slice(0, cap);
-        var html = '<ul class="sticky-list">' + shown.map(function (r) {
-          var when = new Date(r.remindAt);
-          var late = !r.done && when <= now;
-          var key = "reminder-" + r.id;
-          return '<li class="sticky-row' + (r.done ? " done" : "") + '">' +
-            '<button type="button" class="sticky-check" data-action="toggle-done" data-key="' + key +
-            '" aria-pressed="' + r.done + '" aria-label="' +
-            (r.done ? L("رجّع التذكير: ", "Reopen reminder: ") : L("تمت: ", "Done: ")) + esc(r.title) +
-            '" title="' + (r.done ? L("رجّعه", "Reopen") : L("تمت", "Done")) + '">' +
-            (r.done ? "✓" : "") + "</button>" +
-            '<span class="sticky-time">' + timeFmt.format(when) + "</span>" +
-            '<span class="sticky-title user-text">' + esc(r.title) + "</span>" +
+        var html = '<ul class="sticky-list">' + shown.map(function (en) {
+          var item = en.item;
+          var late = entryLate(en);
+          var timeLabel = en.time ? fmtClock(en.time)
+            : en.date < today ? L("متأخر", "Overdue") : L("النهاردة", "Today");
+          return '<li class="sticky-row' + (item.done ? " done" : "") + '">' +
+            '<button type="button" class="sticky-check" data-action="toggle-done" data-key="' + en.key +
+            '" aria-pressed="' + item.done + '" aria-label="' +
+            (item.done ? L("رجّع التذكير: ", "Reopen reminder: ") : L("تمت: ", "Done: ")) + esc(item.title) +
+            '" title="' + (item.done ? L("رجّعها", "Reopen") : L("تمت", "Done")) + '">' +
+            (item.done ? "✓" : "") + "</button>" +
+            '<span class="sticky-time">' + timeLabel + "</span>" +
+            '<span class="sticky-title user-text">' + esc(item.title) + "</span>" +
             (late ? '<span class="sticky-late">' + L("فات وقته", "Past due") + "</span>" : "") +
             "</li>";
         }).join("") + "</ul>";
@@ -2338,7 +2267,6 @@
         state.calOpen = false;
         state.selectedDay = key;
         state.addDate = key;
-        state.noDate = false;
         var d = keyToDate(key);
         state.viewYear = d.getFullYear();
         state.viewMonth = d.getMonth();
@@ -2354,6 +2282,16 @@
         var list = type === "task" ? state.tasks : type === "reminder" ? state.reminders : state.events;
         var item = list.filter(function (x) { return x.id === id; })[0];
         return { type: type, id: id, list: list, item: item };
+      }
+
+      function moveEntryToDay(f, newDay) {
+        if (!f.item) return;
+        if (f.type === "task") f.item.dueDate = newDay;
+        else if (f.type === "event") f.item.date = newDay;
+        else {
+          var when = new Date(f.item.remindAt);
+          f.item.remindAt = new Date(newDay + "T" + pad(when.getHours()) + ":" + pad(when.getMinutes()) + ":00").toISOString();
+        }
       }
 
       /* ---------- actions ---------- */
@@ -2374,23 +2312,12 @@
         } else if (action === "select-day") {
           selectDay(key);
         } else if (action === "add-chip") {
-          state.addDate = value; state.noDate = false; state.manual = true;
-          renderAddForm();
-          renderQuickPreview();
-        } else if (action === "add-nodate") {
-          state.noDate = true; state.manual = true;
+          state.addDate = value; state.manual = true;
           renderAddForm();
           renderQuickPreview();
         } else if (action === "time-chip") {
           $("add-remind-time").value = value;
           state.addTime = value; state.manual = true;
-          renderAddForm();
-          renderQuickPreview();
-        } else if (action === "tab") {
-          state.kind = value;
-          state.manual = true;
-          if (state.kind !== "task") state.noDate = false;
-          setMsg("add-error", "");
           renderAddForm();
           renderQuickPreview();
         } else if (action === "quick-auto") {
@@ -2410,24 +2337,21 @@
           f.item.completedDay = f.item.done ? today : null;
           toast(f.item.done ? "تمام، اتعلّم عليها إنها خلصت ✓" : "رجعناها مفتوحة تاني");
           renderAll();
-        } else if (action === "postpone-task") {
-          var ft = findItem(key);
-          if (!ft.item) return;
-          ft.item.dueDate = addDaysKey(today, 1);
-          toast("اتأجلت لبكرة");
+        } else if (action === "postpone") {
+          var fp = findItem(key);
+          if (!fp.item) return;
+          var en = entryOf(fp.type, fp.item);
+          var base = en.date && en.date > today ? en.date : today;
+          moveEntryToDay(fp, addDaysKey(base, 1));
+          toast(base === today ? "اتأجل لبكرة ✓" : "اتأجل يوم ✓");
           renderAll();
         } else if (action === "roll-overdue") {
-          var late = openTasks().filter(function (t) { return t.dueDate && t.dueDate < today; });
+          var late = allEntries().filter(entryLate);
           if (!late.length) return;
-          late.forEach(function (t) { t.dueDate = addDaysKey(today, 1); });
-          toast("اترحّل " + late.length + " مهمة متأخرة لبكرة");
-          renderAll();
-        } else if (action === "postpone-reminder") {
-          var fr = findItem(key);
-          if (!fr.item) return;
-          var base = Math.max(now.getTime(), new Date(fr.item.remindAt).getTime());
-          fr.item.remindAt = new Date(base + 3600000).toISOString();
-          toast("اتأجل التذكير ساعة");
+          late.forEach(function (en) {
+            moveEntryToDay(findItem(en.key), addDaysKey(today, 1));
+          });
+          toast("اترحّل " + late.length + " تذكير متأخر لبكرة");
           renderAll();
         } else if (action === "edit") {
           state.editingKey = key;
@@ -2454,7 +2378,7 @@
           if (idx !== -1) fd.list.splice(idx, 1);
           state.confirmDelete = "";
           if (state.editingKey === key) state.editingKey = "";
-          toast(fd.type === "task" ? "اتحذفت المهمة" : fd.type === "reminder" ? "اتحذف التذكير" : "اتحذف الحدث");
+          toast("اتحذف التذكير");
           renderAll();
         } else if (action === "alert-go") {
           state.notifOpen = false;
@@ -2476,29 +2400,37 @@
         if (!f.item) return;
         var title = $("edit-title-" + key).value.trim();
         var notes = $("edit-notes-" + key).value.trim();
-        var kindLabel = f.type === "event" ? "الحدث" : f.type === "task" ? "المهمة" : "التذكير";
-        if (!title) { state.editError = "اكتب عنوان " + kindLabel + " الأول"; renderAll(); return; }
-        if (f.type === "event") {
-          var date = $("edit-date-" + key).value;
-          var start = $("edit-start-" + key).value;
-          var end = $("edit-end-" + key).value;
-          if (!date) { state.editError = "اختار يوم الحدث"; renderAll(); return; }
-          if (start && end && end < start) { state.editError = "وقت النهاية قبل وقت البداية، راجعهم"; renderAll(); return; }
-          f.item.date = date;
-          f.item.startTime = start || null;
-          f.item.endTime = end || null;
-          f.item.category = $("edit-cat-" + key).value;
-        } else if (f.type === "task") {
-          f.item.dueDate = $("edit-date-" + key).value || null;
-          f.item.priority = $("edit-priority-" + key).value;
+        if (!title) { state.editError = "اكتب عنوان التذكير الأول"; renderAll(); return; }
+        var date = $("edit-date-" + key).value;
+        var time = $("edit-time-" + key).value;
+        var priority = $("edit-priority-" + key).value;
+        var endEl = $("edit-end-" + key);
+        var end = endEl ? endEl.value : "";
+        if (!date) { state.editError = "اختار يوم التذكير"; renderAll(); return; }
+        if (time && end && end < time) { state.editError = "وقت النهاية قبل وقت البداية، راجعهم"; renderAll(); return; }
+        var keep = { id: f.item.id, done: f.item.done, completedDay: f.item.completedDay || null };
+        var idx = f.list.findIndex(function (x) { return x.id === f.id; });
+        if (idx !== -1) f.list.splice(idx, 1);
+        if (f.type === "event" && end) {
+          state.events.push({
+            id: keep.id, title: title, notes: notes, date: date,
+            startTime: time || null, endTime: end,
+            category: f.item.category || "work", priority: priority,
+            done: keep.done, completedDay: keep.completedDay
+          });
+        } else if (time) {
+          state.reminders.push({
+            id: keep.id, title: title, notes: notes, priority: priority,
+            remindAt: new Date(date + "T" + time + ":00").toISOString(),
+            done: keep.done, completedDay: keep.completedDay
+          });
         } else {
-          var rDate = $("edit-date-" + key).value;
-          var rTime = $("edit-time-" + key).value;
-          if (!rDate || !rTime) { state.editError = "اختار يوم ووقت التذكير"; renderAll(); return; }
-          f.item.remindAt = new Date(rDate + "T" + rTime + ":00").toISOString();
+          state.tasks.push({
+            id: keep.id, title: title, notes: notes,
+            dueDate: date, priority: priority,
+            done: keep.done, completedDay: keep.completedDay
+          });
         }
-        f.item.title = title;
-        f.item.notes = notes;
         state.editingKey = "";
         state.editError = "";
         toast("اتحفظ التعديل");
@@ -2517,7 +2449,6 @@
       });
       $("add-date").addEventListener("change", function () {
         state.addDate = this.value;
-        state.noDate = false;
         state.manual = true;
         renderAddForm();
         renderQuickPreview();
@@ -2528,7 +2459,7 @@
         renderAddForm();
         renderQuickPreview();
       });
-      ["add-priority", "add-category", "add-start", "add-end"].forEach(function (id) {
+      ["add-priority"].forEach(function (id) {
         $(id).addEventListener("change", function () {
           state.manual = true;
           renderQuickPreview();
@@ -2553,6 +2484,20 @@
         renderAddForm();
       });
 
+      function addReminder(title, notes, date, time, priority) {
+        if (time) {
+          state.reminders.push({
+            id: nextId++, title: title, notes: notes, priority: priority,
+            remindAt: new Date(date + "T" + time + ":00").toISOString(),
+            done: false, completedDay: null
+          });
+        } else {
+          state.tasks.push({
+            id: nextId++, title: title, notes: notes,
+            dueDate: date, priority: priority, done: false, completedDay: null
+          });
+        }
+      }
       $("add-form").addEventListener("submit", function (event) {
         event.preventDefault();
         setMsg("add-notice", "");
@@ -2566,65 +2511,30 @@
           $("add-title").focus();
           return;
         }
-        var kind, date, time, priority, category, goDay;
+        var date, time, priority;
         if (state.manual) {
-          kind = state.kind;
-          date = state.addDate;
-          time = $("add-remind-time").value;
+          date = state.addDate || $("add-date").value;
+          time = $("add-remind-time").value || null;
           priority = $("add-priority").value;
-          category = $("add-category").value;
-          if (kind !== "task" && !date) { setMsg("add-error", "اختار يوم " + (kind === "event" ? "الحدث" : "التذكير")); return; }
-          if (kind === "task" && !state.noDate && !date) {
-            setMsg("add-error", "اختار يوم المهمة أو علّم على «من غير تاريخ»"); return;
-          }
         } else {
-          kind = parsed.kind;
           date = parsed.date;
           time = parsed.time;
           priority = parsed.priority;
-          category = parsed.category;
         }
-        if (kind === "event") {
-          var start = state.manual ? $("add-start").value : (time || "");
-          var end = state.manual ? $("add-end").value : "";
-          if (start && end && end < start) { setMsg("add-error", "وقت النهاية قبل وقت البداية، راجعهم"); return; }
-          state.events.push({
-            id: nextId++, title: title, notes: notes, date: date,
-            startTime: start || null, endTime: end || null,
-            category: category, done: false
-          });
-          goDay = date;
-        } else if (kind === "task") {
-          var due = state.manual && state.noDate ? null : date;
-          state.tasks.push({
-            id: nextId++, title: title, notes: notes,
-            dueDate: due, priority: priority, done: false, completedDay: null
-          });
-          goDay = due || todayKey();
-        } else {
-          if (!time) { setMsg("add-error", "اختار وقت التذكير"); return; }
-          state.reminders.push({
-            id: nextId++, title: title, notes: notes,
-            remindAt: new Date(date + "T" + time + ":00").toISOString(), done: false
-          });
-          goDay = date;
-        }
+        if (!date) { setMsg("add-error", "اختار يوم التذكير"); return; }
+        addReminder(title, notes, date, time, priority);
         var today = todayKey();
-        var msg = (LANG === "en" ? "Added " : "اتضاف ") + quickKindLabel(kind) + ": " + title +
-          " — " + (state.manual && state.noDate && kind === "task"
-            ? L("من غير تاريخ", "no date")
-            : dayName(goDay, today) + " · " + dayShortFmt.format(keyToDate(goDay)) +
-              (time && kind !== "task" ? L(" الساعة ", " at ") + fmtClock(time) : ""));
+        var msg = (LANG === "en" ? "Added reminder: " : "اتضاف تذكير: ") + title +
+          " — " + dayName(date, today) + " · " + dayShortFmt.format(keyToDate(date)) +
+          (time ? L(" الساعة ", " at ") + fmtClock(time) : "");
         setMsg("add-error", "");
         $("add-title").value = "";
         $("add-notes").value = "";
         $("add-priority").value = "normal";
-        $("add-start").value = "";
-        $("add-end").value = "";
         state.manual = false;
-        state.kind = kind;
+        state.addTime = "";
         $("add-more").hidden = true;
-        selectDay(goDay);
+        selectDay(date);
         setMsg("add-notice", msg);
         toast(msg);
         $("add-title").focus();
@@ -2641,20 +2551,38 @@
         }
         var today = todayKey();
         var date = parsed.explicitDay ? parsed.date : today;
-        var time = parsed.time || "08:00";
+        var time = parsed.time;
         /* writing «9 الصبح» on the note after 9 means tomorrow morning */
-        if (!parsed.explicitDay && new Date(date + "T" + time + ":00") <= now) {
+        if (time && !parsed.explicitDay && new Date(date + "T" + time + ":00") <= now) {
           date = addDaysKey(today, 1);
         }
-        state.reminders.push({
-          id: nextId++, title: parsed.title, notes: "",
-          remindAt: new Date(date + "T" + time + ":00").toISOString(), done: false
-        });
+        addReminder(parsed.title, "", date, time, parsed.priority);
         $("sticky-input").value = "";
         renderAll();
         toast((LANG === "en" ? "Added reminder: " : "اتضاف تذكير: ") + parsed.title + " — " +
-          dayName(date, today) + L(" الساعة ", " at ") + fmtClock(time));
+          dayName(date, today) + (time ? L(" الساعة ", " at ") + fmtClock(time) : ""));
         $("sticky-input").focus();
+      });
+
+      /* Enter adds, exactly like the «ضيف» button — write, Enter, write the next */
+      function enterAdds(inputId, formId) {
+        $(inputId).addEventListener("keydown", function (event) {
+          if (event.key === "Enter" && !event.isComposing) {
+            event.preventDefault();
+            $(formId).requestSubmit();
+          }
+        });
+      }
+      enterAdds("add-title", "add-form");
+      enterAdds("add-notes", "add-form");
+      enterAdds("sticky-input", "sticky-form");
+      document.addEventListener("keydown", function (event) {
+        if (event.key !== "Enter" || event.isComposing) return;
+        var id = (event.target && event.target.id) || "";
+        if (id.indexOf("edit-title-") === 0 || id.indexOf("edit-notes-") === 0) {
+          event.preventDefault();
+          saveEdit(id.replace(/^edit-(title|notes)-/, ""));
+        }
       });
 
       $("day-note").addEventListener("input", function () {
