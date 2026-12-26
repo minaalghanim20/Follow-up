@@ -139,6 +139,13 @@
         border-radius: 999px; color: #fff;
       }
       .notif-btn:hover { background: rgba(255,255,255,.22); }
+      .sync-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .35rem .55rem; }
+      .sync-btn {
+        border: 1px solid rgba(255,255,255,.45); background: rgba(255,255,255,.14); color: #fff;
+        border-radius: 999px; padding: .28rem .85rem; font-weight: 700; font-size: .85rem; min-height: 2rem;
+      }
+      .sync-btn:hover { background: rgba(255,255,255,.26); }
+      .sync-status { font-size: .78rem; color: rgba(255,255,255,.85); max-width: 17rem; }
       .notif-badge {
         position: absolute; top: -.3rem; inset-inline-end: -.3rem;
         min-width: 1.3rem; height: 1.3rem; padding: 0 .3rem;
@@ -599,6 +606,10 @@
             </div>
             </div>
             <span class="hero-clock" id="hero-clock"></span>
+            <div class="sync-row">
+              <button type="button" class="sync-btn" id="sync-btn">سجّل دخول Google للمزامنة</button>
+              <span class="sync-status" id="sync-status" role="status"></span>
+            </div>
           </div>
         </div>
         <div id="hero-alert"></div>
@@ -731,6 +742,9 @@
         <p class="error" id="backup-error" role="alert" hidden></p>
       </section>
     </main>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
     <script>
       "use strict";
       var CATEGORIES = {
@@ -1204,7 +1218,7 @@
       var now = new Date();
       var state = {
         tasks: [], reminders: [], events: [],
-        summaries: {}, notes: {},
+        summaries: {}, notes: {}, notesUpdatedAt: {},
         selectedDay: dateKey(now),
         viewYear: now.getFullYear(), viewMonth: now.getMonth(),
         calOpen: false,
@@ -1222,7 +1236,7 @@
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             tasks: state.tasks, reminders: state.reminders, events: state.events,
-            summaries: state.summaries, notes: state.notes,
+            summaries: state.summaries, notes: state.notes, notesUpdatedAt: state.notesUpdatedAt,
             nextId: nextId, autoSummaryFor: state.autoSummaryFor,
             notifSound: state.notifSound, notified: state.notified
           }));
@@ -1236,11 +1250,15 @@
           var el = $("save-note");
           if (el) { el.textContent = "المتصفح منع الحفظ على الجهاز ده، فاللي تكتبه ممكن يضيع لو قفلت الصفحة. نزّل نسخة احتياطية من تحت قبل ما تقفل."; el.classList.add("warn"); }
         }
+        scheduleCloudSync();
       }
       function cleanStr(v) { return typeof v === "string" ? v : ""; }
       function cleanDate(v) { return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null; }
       function cleanTime(v) { return typeof v === "string" && /^\d{2}:\d{2}$/.test(v) ? v : null; }
       function cleanNum(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+      function cleanIso(v) {
+        return typeof v === "string" && !isNaN(new Date(v).getTime()) ? new Date(v).toISOString() : undefined;
+      }
       function applySaved(data) {
         if (!data || typeof data !== "object") return false;
         state.tasks = (Array.isArray(data.tasks) ? data.tasks : []).filter(function (t) {
@@ -1249,7 +1267,8 @@
           return {
             id: cleanNum(t.id), title: cleanStr(t.title), notes: cleanStr(t.notes),
             dueDate: cleanDate(t.dueDate), priority: t.priority === "urgent" ? "urgent" : "normal",
-            done: t.done === true, completedDay: cleanDate(t.completedDay)
+            done: t.done === true, completedDay: cleanDate(t.completedDay),
+            updatedAt: cleanIso(t.updatedAt)
           };
         });
         state.reminders = (Array.isArray(data.reminders) ? data.reminders : []).filter(function (r) {
@@ -1259,7 +1278,7 @@
             id: cleanNum(r.id), title: cleanStr(r.title), notes: cleanStr(r.notes),
             remindAt: new Date(r.remindAt).toISOString(), done: r.done === true,
             priority: r.priority === "urgent" ? "urgent" : "normal",
-            completedDay: cleanDate(r.completedDay)
+            completedDay: cleanDate(r.completedDay), updatedAt: cleanIso(r.updatedAt)
           };
         });
         state.events = (Array.isArray(data.events) ? data.events : []).filter(function (e) {
@@ -1270,7 +1289,7 @@
             date: cleanDate(e.date), startTime: cleanTime(e.startTime), endTime: cleanTime(e.endTime),
             category: CATEGORIES[e.category] ? e.category : "work", done: e.done === true,
             priority: e.priority === "urgent" ? "urgent" : "normal",
-            completedDay: cleanDate(e.completedDay)
+            completedDay: cleanDate(e.completedDay), updatedAt: cleanIso(e.updatedAt)
           };
         });
         state.summaries = {};
@@ -1296,6 +1315,13 @@
             if (cleanDate(key) && typeof data.notes[key] === "string") state.notes[key] = data.notes[key];
           });
         }
+        state.notesUpdatedAt = {};
+        if (data.notesUpdatedAt && typeof data.notesUpdatedAt === "object") {
+          Object.keys(data.notesUpdatedAt).forEach(function (key) {
+            var iso = cleanIso(data.notesUpdatedAt[key]);
+            if (cleanDate(key) && iso) state.notesUpdatedAt[key] = iso;
+          });
+        }
         state.autoSummaryFor = typeof data.autoSummaryFor === "string" ? data.autoSummaryFor : "";
         state.notifSound = data.notifSound === true;
         state.notified = data.notified && typeof data.notified === "object" ? data.notified : {};
@@ -1312,6 +1338,300 @@
           if (raw) applySaved(JSON.parse(raw));
         } catch (e) { /* start fresh if the saved copy is unreadable */ }
       })();
+      /* ---------- Firebase cloud sync: same tasks on any device ----------
+         Local saving above is unchanged (same key, same shape). When signed in
+         with Google, the same payload is mirrored to Firestore at
+         users/{uid}/data/main. Merging is a UNION: local old tasks are never
+         deleted by signing in or by another device's copy. */
+      var FIREBASE_CONFIG = {
+        apiKey: "AIzaSyDJex2ooahxsw2WNtiqnnej-in1FivslO4",
+        authDomain: "eng-mina-daily.firebaseapp.com",
+        projectId: "eng-mina-daily",
+        storageBucket: "eng-mina-daily.firebasestorage.app",
+        messagingSenderId: "75967877938",
+        appId: "1:75967877938:web:1a580e65889497846a3d2b"
+      };
+      var cloudUser = null, cloudDocRef = null, cloudUnsub = null;
+      var cloudReady = false;      /* true only after the first cloud copy is merged in */
+      var cloudApplying = false;   /* suppresses echo writes while applying a merge */
+      var cloudTimer = null, cloudLastJson = "";
+      var cloudSyncState = "off";  /* off | signed-out | syncing | synced | error */
+
+      function syncText(ar, en) { return LANG === "en" ? en : ar; }
+      function renderSyncStatus() {
+        var btn = $("sync-btn"), st = $("sync-status");
+        if (!btn || !st) return;
+        if (cloudUser) {
+          btn.textContent = syncText("تسجيل الخروج", "Sign out");
+          st.textContent = cloudSyncState === "syncing" ? syncText("بيزامن…", "Syncing…")
+            : cloudSyncState === "error" ? syncText("المزامنة وقفت، شغلك محفوظ على الجهاز ده", "Sync paused — your work is saved on this device")
+            : syncText("متزامن: ", "Synced: ") + (cloudUser.email || "");
+        } else {
+          btn.textContent = syncText("سجّل دخول Google للمزامنة", "Sign in with Google to sync");
+          st.textContent = cloudSyncState === "error"
+            ? syncText("المزامنة مش متاحة دلوقتي، والحفظ على الجهاز شغال", "Sync unavailable right now; saving on this device still works")
+            : syncText("سجّل دخول مرة واحدة عشان تسكاتك تظهر على أي جهاز", "Sign in once so your tasks appear on any device");
+        }
+      }
+      function currentPayload() {
+        return JSON.parse(JSON.stringify({
+          tasks: state.tasks, reminders: state.reminders, events: state.events,
+          summaries: state.summaries, notes: state.notes, notesUpdatedAt: state.notesUpdatedAt,
+          nextId: nextId, autoSummaryFor: state.autoSummaryFor,
+          notifSound: state.notifSound, notified: state.notified
+        }));
+      }
+
+      /* cloud-merge:start (pure functions, no DOM — unit-tested with node) */
+      function cloneJson(v) { return JSON.parse(JSON.stringify(v == null ? null : v)); }
+      function canonicalJson(v) {
+        if (Array.isArray(v)) return v.map(canonicalJson);
+        if (v && typeof v === "object") {
+          var o = {};
+          Object.keys(v).sort().forEach(function (k) {
+            if (v[k] !== undefined) o[k] = canonicalJson(v[k]);
+          });
+          return o;
+        }
+        return v;
+      }
+      function payloadKey(p) {
+        var c = cloneJson(p || {});
+        ["tasks", "reminders", "events"].forEach(function (k) {
+          if (Array.isArray(c[k])) c[k].sort(function (a, b) { return (a.id || 0) - (b.id || 0); });
+        });
+        delete c.updatedAt; delete c.version;
+        return JSON.stringify(canonicalJson(c));
+      }
+      function itemTime(x) {
+        var t = x && x.updatedAt ? new Date(x.updatedAt).getTime() : 0;
+        return isNaN(t) ? 0 : t;
+      }
+      function mergeItem(local, cloud) {
+        var tl = itemTime(local), tc = itemTime(cloud);
+        if (tl && tc && tl !== tc) return cloneJson(tl > tc ? local : cloud);
+        var out = cloneJson(cloud);
+        Object.keys(local).forEach(function (k) {
+          if (local[k] !== undefined && local[k] !== "" && local[k] !== null) out[k] = cloneJson(local[k]);
+        });
+        if (local.done || cloud.done) {
+          out.done = true;
+          out.completedDay = (local.done ? local.completedDay : null) ||
+            (cloud.done ? cloud.completedDay : null) || null;
+        }
+        if (local.priority === "urgent" || cloud.priority === "urgent") out.priority = "urgent";
+        if ((cloud.notes || "").length > (out.notes || "").length) out.notes = cloud.notes;
+        var newest = tl >= tc ? local.updatedAt : cloud.updatedAt;
+        if (newest) out.updatedAt = newest; else delete out.updatedAt;
+        return out;
+      }
+      function itemDateKey(x) { return x.dueDate || x.date || x.remindAt || ""; }
+      function mergeList(local, cloud) {
+        var out = (Array.isArray(local) ? local : []).map(cloneJson);
+        var maxId = 0;
+        out.forEach(function (x) { if (Number(x.id) > maxId) maxId = Number(x.id); });
+        (Array.isArray(cloud) ? cloud : []).forEach(function (c) {
+          if (!c || typeof c !== "object") return;
+          var idx = -1, idTakenByOther = false, i;
+          for (i = 0; i < out.length; i++) {
+            if (out[i].id === c.id) {
+              if (out[i].title === c.title) { idx = i; break; }
+              idTakenByOther = true;
+            }
+          }
+          if (idx === -1 && idTakenByOther) {
+            /* same id, different title = id collision between devices, or the
+               same item already re-numbered by an earlier merge: match by
+               title+date so it is merged, not duplicated */
+            for (i = 0; i < out.length; i++) {
+              if (out[i].title === c.title && itemDateKey(out[i]) === itemDateKey(c)) { idx = i; break; }
+            }
+          }
+          if (idx !== -1) {
+            out[idx] = mergeItem(out[idx], c);
+          } else {
+            var copy = cloneJson(c);
+            if (idTakenByOther) copy.id = ++maxId; /* keep BOTH items, never drop one */
+            else if (Number(copy.id) > maxId) maxId = Number(copy.id);
+            out.push(copy);
+          }
+        });
+        return out;
+      }
+      function mergeData(local, cloud) {
+        local = local || {};
+        if (!cloud || typeof cloud !== "object") return cloneJson(local);
+        var merged = {
+          tasks: mergeList(local.tasks, cloud.tasks),
+          reminders: mergeList(local.reminders, cloud.reminders),
+          events: mergeList(local.events, cloud.events),
+          summaries: {}, notes: {}, notesUpdatedAt: {}
+        };
+        var sumKeys = {};
+        [local.summaries, cloud.summaries].forEach(function (m) {
+          if (m && typeof m === "object") Object.keys(m).forEach(function (k) { sumKeys[k] = true; });
+        });
+        Object.keys(sumKeys).forEach(function (k) {
+          var a = local.summaries && local.summaries[k];
+          var b = cloud.summaries && cloud.summaries[k];
+          if (!a) merged.summaries[k] = cloneJson(b);
+          else if (!b) merged.summaries[k] = cloneJson(a);
+          else {
+            var ta = new Date(a.generatedAt).getTime() || 0;
+            var tb = new Date(b.generatedAt).getTime() || 0;
+            merged.summaries[k] = cloneJson(tb > ta ? b : a);
+          }
+        });
+        var noteKeys = {};
+        [local.notes, cloud.notes, local.notesUpdatedAt, cloud.notesUpdatedAt].forEach(function (m) {
+          if (m && typeof m === "object") Object.keys(m).forEach(function (k) { noteKeys[k] = true; });
+        });
+        Object.keys(noteKeys).forEach(function (k) {
+          var aNote = local.notes && local.notes[k];
+          var bNote = cloud.notes && cloud.notes[k];
+          var ta = local.notesUpdatedAt && local.notesUpdatedAt[k]
+            ? new Date(local.notesUpdatedAt[k]).getTime() || 0 : 0;
+          var tb = cloud.notesUpdatedAt && cloud.notesUpdatedAt[k]
+            ? new Date(cloud.notesUpdatedAt[k]).getTime() || 0 : 0;
+          if (ta || tb) {
+            var winnerNote = ta >= tb ? aNote : bNote;
+            if (typeof winnerNote === "string" && winnerNote) merged.notes[k] = winnerNote;
+            merged.notesUpdatedAt[k] = ta >= tb
+              ? local.notesUpdatedAt[k] : cloud.notesUpdatedAt[k];
+          } else if (aNote || bNote) {
+            merged.notes[k] = (bNote || "").length > (aNote || "").length ? bNote : aNote;
+          }
+        });
+        var maxId = 0;
+        merged.tasks.concat(merged.reminders, merged.events).forEach(function (x) {
+          if (Number(x.id) > maxId) maxId = Number(x.id);
+        });
+        merged.nextId = Math.max(Number(local.nextId) || 1, Number(cloud.nextId) || 1, maxId + 1);
+        merged.autoSummaryFor = String(local.autoSummaryFor || "") >= String(cloud.autoSummaryFor || "")
+          ? (local.autoSummaryFor || "") : (cloud.autoSummaryFor || "");
+        merged.notifSound = local.notifSound === true;
+        merged.notified = {};
+        [cloud.notified, local.notified].forEach(function (m) {
+          if (m && typeof m === "object") Object.keys(m).forEach(function (k) {
+            merged.notified[k] = cloneJson(m[k]);
+          });
+        });
+        return merged;
+      }
+      /* cloud-merge:end */
+
+      function writeCloud(payload) {
+        if (!cloudUser || !cloudDocRef) return;
+        var p = payload || currentPayload();
+        var key = payloadKey(p);
+        if (key === cloudLastJson) {
+          cloudSyncState = "synced"; renderSyncStatus(); return;
+        }
+        cloudLastJson = key;
+        cloudSyncState = "syncing"; renderSyncStatus();
+        var doc = cloneJson(p);
+        doc.version = 1;
+        doc.updatedAt = new Date().toISOString();
+        cloudDocRef.set(doc).then(function () {
+          if (cloudSyncState === "syncing") cloudSyncState = "synced";
+          renderSyncStatus();
+        }).catch(function () {
+          cloudLastJson = ""; /* allow the next save to retry */
+          cloudSyncState = "error"; renderSyncStatus();
+        });
+      }
+      function scheduleCloudSync() {
+        if (cloudApplying || !cloudUser || !cloudReady || !cloudDocRef) return;
+        if (payloadKey(currentPayload()) === cloudLastJson) return;
+        clearTimeout(cloudTimer);
+        cloudTimer = setTimeout(function () { writeCloud(); }, 800);
+      }
+      function onCloudSnapshot(snap) {
+        var cloudData = snap && snap.exists ? snap.data() : null;
+        var local = currentPayload();
+        var merged = mergeData(local, cloudData);
+        var mergedKey = payloadKey(merged);
+        var localKey = payloadKey(local);
+        var cloudKey = cloudData ? payloadKey(cloudData) : "";
+        cloudLastJson = cloudKey;
+        cloudReady = true;
+        if (mergedKey !== localKey) {
+          cloudApplying = true;
+          applySaved(merged);
+          saveState();
+          cloudApplying = false;
+          renderAll();
+        }
+        if (mergedKey !== cloudKey) writeCloud(merged);
+        else { cloudSyncState = "synced"; renderSyncStatus(); }
+      }
+      function promptSignInOnce() {
+        try {
+          if (localStorage.getItem("mina-sync-prompted")) return;
+          localStorage.setItem("mina-sync-prompted", "1");
+        } catch (e) { return; }
+        toast(syncText("سجّل دخول Google من فوق مرة واحدة، وتسكاتك هتظهر على أي جهاز",
+          "Sign in with Google above once, and your tasks will appear on any device"));
+      }
+      function onSyncButton() {
+        if (typeof firebase === "undefined" || !firebase.auth) {
+          cloudSyncState = "error"; renderSyncStatus(); return;
+        }
+        if (cloudUser) { firebase.auth().signOut().catch(function () {}); return; }
+        var provider = new firebase.auth.GoogleAuthProvider();
+        firebase.auth().signInWithPopup(provider).catch(function (err) {
+          var code = err && err.code ? err.code : "";
+          if (code === "auth/popup-blocked" ||
+              code === "auth/operation-not-supported-in-this-environment") {
+            firebase.auth().signInWithRedirect(provider).catch(function () {
+              cloudSyncState = "error"; renderSyncStatus();
+            });
+          } else if (code !== "auth/popup-closed-by-user" &&
+                     code !== "auth/cancelled-popup-request") {
+            cloudSyncState = "error"; renderSyncStatus();
+          }
+        });
+      }
+      function initCloudSync() {
+        var btn = $("sync-btn");
+        if (btn) btn.addEventListener("click", onSyncButton);
+        if (typeof firebase === "undefined" || !firebase.initializeApp ||
+            !firebase.auth || !firebase.firestore) {
+          cloudSyncState = "error"; renderSyncStatus(); return;
+        }
+        try {
+          if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        } catch (e) {
+          cloudSyncState = "error"; renderSyncStatus(); return;
+        }
+        firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+          .catch(function () {});
+        firebase.auth().getRedirectResult().catch(function () {
+          cloudSyncState = "error"; renderSyncStatus();
+        });
+        firebase.auth().onAuthStateChanged(function (user) {
+          if (cloudUnsub) { cloudUnsub(); cloudUnsub = null; }
+          clearTimeout(cloudTimer);
+          cloudUser = user || null;
+          cloudReady = false;
+          cloudLastJson = "";
+          if (user) {
+            cloudSyncState = "syncing";
+            cloudDocRef = firebase.firestore()
+              .collection("users").doc(user.uid)
+              .collection("data").doc("main");
+            cloudUnsub = cloudDocRef.onSnapshot(onCloudSnapshot, function () {
+              cloudSyncState = "error"; renderSyncStatus();
+            });
+          } else {
+            cloudDocRef = null;
+            cloudSyncState = "signed-out";
+            promptSignInOnce();
+          }
+          renderSyncStatus();
+        });
+      }
+
       function todayKey() { return dateKey(now); }
       function openTasks() { return state.tasks.filter(function (t) { return !t.done; }); }
       function sortTasks(list) {
@@ -2261,6 +2581,7 @@
         renderDone();
         saveState();
         translateDOM();
+        renderSyncStatus();
       }
 
       function selectDay(key) {
@@ -2286,6 +2607,7 @@
 
       function moveEntryToDay(f, newDay) {
         if (!f.item) return;
+        f.item.updatedAt = new Date().toISOString();
         if (f.type === "task") f.item.dueDate = newDay;
         else if (f.type === "event") f.item.date = newDay;
         else {
@@ -2335,6 +2657,7 @@
           if (!f.item) return;
           f.item.done = !f.item.done;
           f.item.completedDay = f.item.done ? today : null;
+          f.item.updatedAt = new Date().toISOString();
           toast(f.item.done ? "تمام، اتعلّم عليها إنها خلصت ✓" : "رجعناها مفتوحة تاني");
           renderAll();
         } else if (action === "postpone") {
@@ -2416,19 +2739,22 @@
             id: keep.id, title: title, notes: notes, date: date,
             startTime: time || null, endTime: end,
             category: f.item.category || "work", priority: priority,
-            done: keep.done, completedDay: keep.completedDay
+            done: keep.done, completedDay: keep.completedDay,
+            updatedAt: new Date().toISOString()
           });
         } else if (time) {
           state.reminders.push({
             id: keep.id, title: title, notes: notes, priority: priority,
             remindAt: new Date(date + "T" + time + ":00").toISOString(),
-            done: keep.done, completedDay: keep.completedDay
+            done: keep.done, completedDay: keep.completedDay,
+            updatedAt: new Date().toISOString()
           });
         } else {
           state.tasks.push({
             id: keep.id, title: title, notes: notes,
             dueDate: date, priority: priority,
-            done: keep.done, completedDay: keep.completedDay
+            done: keep.done, completedDay: keep.completedDay,
+            updatedAt: new Date().toISOString()
           });
         }
         state.editingKey = "";
@@ -2489,12 +2815,13 @@
           state.reminders.push({
             id: nextId++, title: title, notes: notes, priority: priority,
             remindAt: new Date(date + "T" + time + ":00").toISOString(),
-            done: false, completedDay: null
+            done: false, completedDay: null, updatedAt: new Date().toISOString()
           });
         } else {
           state.tasks.push({
             id: nextId++, title: title, notes: notes,
-            dueDate: date, priority: priority, done: false, completedDay: null
+            dueDate: date, priority: priority, done: false, completedDay: null,
+            updatedAt: new Date().toISOString()
           });
         }
       }
@@ -2589,12 +2916,14 @@
         var value = this.value;
         if (value.trim()) state.notes[state.selectedDay] = value;
         else delete state.notes[state.selectedDay];
+        state.notesUpdatedAt[state.selectedDay] = new Date().toISOString();
         $("note-save").hidden = true;
         saveState();
         setMsg("note-notice", saveFailed ? "" : "اتحفظت ملاحظة اليوم على الجهاز ده ✓");
       });
       $("note-save").addEventListener("click", function () {
         state.notes[state.selectedDay] = $("day-note").value.trim();
+        state.notesUpdatedAt[state.selectedDay] = new Date().toISOString();
         $("note-save").hidden = true;
         saveState();
         setMsg("note-notice", "اتثبتت ملاحظة اليوم");
@@ -2630,7 +2959,7 @@
         var payload = JSON.stringify({
           app: "mina-daily-calendar", version: 1, savedAt: new Date().toISOString(),
           tasks: state.tasks, reminders: state.reminders, events: state.events,
-          summaries: state.summaries, notes: state.notes,
+          summaries: state.summaries, notes: state.notes, notesUpdatedAt: state.notesUpdatedAt,
           nextId: nextId, autoSummaryFor: state.autoSummaryFor,
           notifSound: state.notifSound, notified: state.notified
         }, null, 2);
@@ -2685,6 +3014,7 @@
       $("next-month-btn").innerHTML = ICONS.chevLeft;
       $("add-date").value = state.addDate;
       renderAll();
+      initCloudSync();
       maybeAutoSummary();
       checkNotifications();
     </script>
