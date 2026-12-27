@@ -2180,7 +2180,7 @@
             out.explicitTime = true;
           });
         /* day offsets */
-        strip(boundaryRx("بعد\\s+(?:بكرة|بكرا|غداً|غدا|غد)"), function () { setDay(addDaysKey(today, 2), "offset"); });
+        strip(boundaryRx("بعد\\s+(?:بكرة|بكره|بكرا|غداً|غدا|غد)"), function () { setDay(addDaysKey(today, 2), "offset"); });
         strip(boundaryRx("بعد\\s+يومين"), function () { setDay(addDaysKey(today, 2), "offset"); });
         strip(boundaryRx("بعد\\s+(" + NUM_SRC + ")\\s+(?:أيام|ايام|يوم)"), function (m) {
           var n = numValue(m[2]); if (n) setDay(addDaysKey(today, n), "offset");
@@ -2232,7 +2232,7 @@
           setDay(key, "date");
         });
         /* simple day words */
-        strip(boundaryRx("بكرة|بكرا|غداً|غدا"), function () { setDay(addDaysKey(today, 1), "offset"); });
+        strip(boundaryRx("بكرة|بكره|بكرا|غداً|غدا"), function () { setDay(addDaysKey(today, 1), "offset"); });
         strip(boundaryRx("النهاردة|النهارده|انهارده|اليوم"), function () { setDay(today, "offset"); });
         strip(boundaryRx("امبارح|أمس|امس"), function () { setDay(addDaysKey(today, -1), "offset"); });
         /* time of day */
