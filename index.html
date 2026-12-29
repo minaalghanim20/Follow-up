@@ -1889,6 +1889,13 @@
           '<button type="button" class="accent-btn" style="margin-top:0" data-action="edit-save" data-key="' + key + '">حفظ</button>' +
           '<button type="button" class="small-btn" data-action="edit-cancel">إلغاء</button></div></li>';
       }
+      /* priority <option> list for the inline editor (the add form has the same two levels hard-coded) */
+      function priorityOptions(sel) {
+        var v = sel === "urgent" ? "urgent" : "normal";
+        return '<option value="normal"' + (v === "normal" ? ' selected' : '') + '>' + L("عادية", "Normal") + '</option>' +
+          '<option value="urgent"' + (v === "urgent" ? ' selected' : '') + '>' + L("عاجلة", "Urgent") + '</option>';
+      }
+
       function renderItem(en) {
         var item = en.item, key = en.key, today = todayKey();
         if (state.editingKey === key) {
